@@ -1,0 +1,42 @@
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell" [class.collapsed]="collapsed()">
+  <aside>
+    <div class="brand">
+      <span class="brand-mark">m</span
+      ><strong>momentum<span class="brand-caption">A little, every day.</span></strong>
+    </div>
+    <button
+      class="collapse icon-button"
+      (click)="collapsed.set(!collapsed())"
+      aria-label="Toggle sidebar"
+      [attr.aria-expanded]="!collapsed()"
+    >
+      <lucide-icon [img]="icons.PanelLeft" size="18" />
+    </button>
+    <div class="nav-caption">YOUR WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [title]="item.label"
+          ><lucide-icon [img]="item.icon" size="18" /><span>{{ item.label }}</span></a
+        >
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="avatar">M</span>
+      <div><strong>Personal workspace</strong><small>Room to grow.</small></div>
+      <button
+        class="icon-button"
+        (click)="toggleTheme()"
+        [attr.aria-label]="dark() ? 'Use light theme' : 'Use dark theme'"
+      >
+        <lucide-icon [img]="dark() ? icons.Sun : icons.Moon" size="18" />
+      </button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="topbar">
+      <span>Personal / Workspace</span><span class="local-label">Local development</span>
+    </div>
+    <router-outlet />
+  </main>
+</div>

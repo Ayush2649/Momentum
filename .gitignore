@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/.angular/
+**/bin/
+**/obj/
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+*.user
+*.log
+
