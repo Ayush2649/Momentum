@@ -1,5 +1,13 @@
 # Momentum progress
 
+## 2026-12-05 Vercel/Supabase migration prepared
+
+Owner approved replacing the hosted .NET/SQL Server stack. Added a TypeScript Vercel API preserving the Angular HTTP contract, Supabase SSR HttpOnly cookies, CSRF/origin checks, email confirmation/recovery, validated save/read handlers and a Postgres migration with owner RLS, active-session validation and atomic versioned saves. Local .NET/LocalDB remains intact. Removed local-only UI messages and protected year loads against stale responses. Added root build/configuration, locked dependencies and VERCEL_SETUP.md.
+
+Verification: TypeScript checks, Angular production build and all three calendar tests pass. New tests pass 26 checks, including execution of actual migration/RLS rules in embedded PostgreSQL and API contract tests with a mocked Supabase provider. Retained backend build and all 50 legacy API/recovery checks pass (existing NuGet advisory-feed warning). New server runtime dependency audit reports zero advisories. Browser inspected recovery error handling and confirmation messaging at 393px without horizontal overflow. No personal data used.
+
+Not deployed yet: Vercel CLI is logged out; Supabase CLI has no account token. Owner has Vercel but needs a Supabase account. No real Supabase project/migration, email delivery, hosted sign-in/save or cloud backup restore has been verified. Existing LocalDB accounts/entries have not been uploaded. Account setup and live deployment verification remain required.
+
 ## 2026-12-05 Pre-push verification
 
 Expanded API coverage from 35 to 50 checks. Found and fixed malformed-request HTTP 500 responses and delayed asynchronous save-status rendering; login/signup/account completion paths now explicitly notify change detection too. Added HTTP test timeouts and applied compatible npm dependency updates. Frontend build, three calendar tests, backend build and all 50 API checks passed. All nine routes checked at phone/tablet/laptop widths; unsaved-draft cancellation and save/reopen verified with synthetic data. See RELEASE_CHECK.md for exact scope, remaining tooling advisories, device-testing limits and mandatory hosting blockers. Restarted the local API after rebuilding. GitHub destination was verified as public; private data/artifacts excluded from the push.

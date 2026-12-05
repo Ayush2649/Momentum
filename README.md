@@ -2,9 +2,13 @@
 A quiet personal workspace for reflection, planning and meaningful progress.
 
 ## Current milestone
-Local development foundation with Angular 21, Tailwind CSS, Lucide icons, ASP.NET Core 10 and EF Core 10 / SQL Server LocalDB. Dashboard, calendar, themes, routing and explicitly saved daily reflection are functional. This is not the complete MVP and must not be deployed publicly.
+Angular 21 UI with a TypeScript API on Vercel and Supabase Auth/PostgreSQL for hosting. Dashboard, calendar, themes and explicitly saved reflection are functional. This is not the complete MVP.
 
-## Run on Windows
+**Start here: [Vercel + Supabase setup](docs/VERCEL_SETUP.md).** Keep Vercel's Root Directory at the repository root. Deployment still requires project configuration and hosted verification.
+
+The .NET/SQL Server code below is retained as a legacy local implementation and migration source. Its accounts and records are not automatically transferred to Supabase.
+
+## Legacy local .NET app on Windows
 Requires Node 24, .NET SDK 10 and SQL Server LocalDB.
 From the repository root:
 
@@ -48,7 +52,7 @@ It tests authentication, ownership, CSRF, validation, session/password recovery 
 - [Security and recovery](docs/SECURITY_AND_RECOVERY.md)
 - [Google Stitch prompts — all screens](docs/STITCH_PROMPTS.md)
 
-Authentication and ownership are implemented for local development. There are no YouTube credentials or external analytics. Hosted deployment remains blocked pending production configuration and off-device recovery.
+The hosted setup is documented in VERCEL_SETUP.md. There are no YouTube credentials or external analytics. Verify real hosted sign-in, database migration and backup recovery before relying on production data.
 
 
 

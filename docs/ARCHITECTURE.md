@@ -1,4 +1,9 @@
 # Momentum architecture
+## Hosted architecture approved 5 December 2026
+The owner approved replacing the hosted .NET/SQL Server backend with Vercel and Supabase. Angular remains the UI. A small same-origin TypeScript Vercel function adapts the existing API contract to Supabase Auth/PostgreSQL. Supabase SSR manages HttpOnly session cookies; no auth tokens or journal data are stored in browser localStorage. CSRF and origin checks protect mutations. Database row-level security and atomic save functions enforce ownership, validation and optimistic concurrency independently of the UI. No service-role key is used for normal application requests.
+
+The existing ASP.NET Core/LocalDB implementation below is retained as a legacy local path and migration source, not deployed to Vercel. Existing accounts/entries are not automatically transferred. Hosting requires a Supabase migration, auth URL configuration and server environment variables; a successful build alone does not verify a hosted database or recovery policy.
+
 ## Selected shape
 One Angular SPA under apps/web and one ASP.NET Core API under apps/api, with EF Core and SQL Server. This modular monolith keeps deployment and transactions simple. No event bus or global state dependency.
 

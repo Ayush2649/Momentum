@@ -1,5 +1,7 @@
 # Momentum deployment guidance
 
+**Hosting choice superseded, 5 December 2026:** the owner selected Vercel + Supabase and approved the backend migration. Follow [VERCEL_SETUP.md](VERCEL_SETUP.md). The Azure/LocalDB guidance below describes the retained legacy implementation.
+
 The current database is SQL Server LocalDB named MomentumDevelopment on the development laptop. Angular reads and saves day records through the ASP.NET Core API. Only theme preference is stored in localStorage; unsaved drafts remain in memory. Saved entries are real database records, but no cloud synchronization or external YouTube analytics exists yet.
 
 For this stack, prefer Azure App Service serving the Angular build and ASP.NET Core API under one origin, with Azure SQL as the shared database. This avoids an extra cross-origin session configuration and matches the existing EF SQL Server provider. It is a recommendation, not a selected paid plan.

@@ -18,7 +18,7 @@ export class Auth {
   }
   async login(email:string,password:string) {
     const response=await this.request('/api/auth/login',{email,password});
-    if(!response.ok) throw Error(response.status===429?'Too many attempts. Please wait a minute.':'Unable to sign in. Check your details or try again later.');
+    if(!response.ok) throw Error(response.status===429?'Too many attempts. Please wait a minute.':response.status===503?'The service is not ready or temporarily unavailable. Please retry shortly.':'Unable to sign in. Check your details and confirm your email if you just signed up.');
     if (!await this.session()) throw Error('Sign-in could not be completed. Please try again.');
   }
   async logout(all=false) {

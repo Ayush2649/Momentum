@@ -1,5 +1,9 @@
 # Release check — 5 December 2026
 
+## Later update: Vercel migration
+
+The owner approved Vercel + Supabase, replacing the hosted .NET path described below. New server type checks, 26 API/database checks, frontend build and 3 calendar checks pass; all 50 legacy checks still pass. Supabase migration ownership tests run in embedded PostgreSQL; provider authentication is mocked in API tests. New runtime dependencies audit clean. Recovery/confirmation UI checked on a phone-sized viewport. Follow VERCEL_SETUP.md; actual project provisioning, email, live authentication/persistence and backup restoration are **not yet verified**. Both CLIs lack authenticated deployment access. Historical tooling advisories and physical-device limitations below remain relevant.
+
 ## Result
 
 Verified development milestone; **not approved for public deployment**. The API deliberately refuses Production startup and non-Windows execution. Do not bypass those checks by exposing Development mode.

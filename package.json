@@ -1,0 +1,22 @@
+{
+  "name": "momentum",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "npm run typecheck && npm --prefix apps/web ci && npm --prefix apps/web run build",
+    "test": "node --test tests/server/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "dev:api": "node --env-file-if-exists=.env.local scripts/dev-api.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.87.0",
+    "cookie": "^1.0.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.2"
+  }
+}

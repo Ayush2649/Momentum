@@ -7,20 +7,24 @@ export class Store {
   readonly days = signal<DayRecord[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
+  private loadSequence = 0;
   async load(year: number) {
+    const sequence = ++this.loadSequence;
     this.loading.set(true);
     this.error.set('');
     try {
       const r = await fetch('/api/days/' + year);
       if (!r.ok) throw Error();
-      this.days.set(await r.json());
+      const days: DayRecord[] = await r.json();
+      if (sequence === this.loadSequence) this.days.set(days);
     } catch {
+      if (sequence !== this.loadSequence) return;
       this.days.set([]);
       this.error.set(
-        'Your data could not be loaded. Check that the local API is running, then retry.',
+        'Your data could not be loaded. Check your connection and sign-in, then retry.',
       );
     } finally {
-      this.loading.set(false);
+      if (sequence === this.loadSequence) this.loading.set(false);
     }
   }
   async save(day: DayRecord) {
@@ -29,7 +33,7 @@ export class Store {
     if (!r.ok)
       throw Error(
         r.status === 401 ? 'Your session expired. Keep this draft open and sign in in another tab, then retry.' : r.status === 409
-          ? 'This day changed elsewhere. Keep your draft and reload the page to resolve the conflict.'
+          ? 'This day changed elsewhere. Copy your draft somewhere safe before reloading to compare the saved entry.'
           : 'Could not save. Your draft is still here; please retry.',
       );
     const saved: DayRecord = await r.json();

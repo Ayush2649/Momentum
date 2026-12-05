@@ -2,6 +2,8 @@
 
 Version 1.0 · Draft for review · 2 December 2026
 
+Approved hosting amendment, 5 December 2026: the owner authorized replacing the hosted ASP.NET Core/SQL Server stack with Angular on Vercel and Supabase Auth/PostgreSQL. Secure server-side cookies, owner-only database access, versioned saves and privacy requirements remain. Local .NET data is retained for separate migration, not silently uploaded or erased.
+
 Scope amendment, 3 December 2026: the owner requested in-app account signup. A Create account screen now replaces operator-only provisioning as the normal entry point, using server-side Identity password hashing and isolated ownership. This supersedes the original no-public-registration proposal below. The app remains local-development only until hosting release gates are complete.
 
 Momentum is a private personal operating system for translating long-term intentions into manageable daily actions, recording reflection, and understanding progress. It brings personal goals, creative work, and professional development together while supporting sustainable rest. Its first planning horizon is 2027; dates, data models, and navigation must support any year.

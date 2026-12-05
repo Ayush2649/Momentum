@@ -1,4 +1,7 @@
 # Momentum decisions
+## 2026-12-05 Vercel and Supabase migration
+The owner explicitly approved changing the original backend stack to simplify deployment. Retain Angular and the existing HTTP contract; use one TypeScript Vercel API with Supabase Auth/PostgreSQL, secure server-managed cookies and database ownership policies. Preserve LocalDB and legacy .NET code without automatically uploading personal records. Use a single transactional database function for versioned journal saves. Deployment remains contingent on actual project access, applied migrations and hosted verification.
+
 
 ## 2026-12-05 Release verification corrections
 

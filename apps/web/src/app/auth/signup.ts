@@ -52,7 +52,13 @@ export class Signup {
         throw Error('Unable to create this account. Check your details or sign in if you already have an account.');
       }
       this.password = this.confirmation = '';
-      await this.router.navigate(['/login'], { queryParams: { created: '1' } });
+      const result = await response.json();
+      if (result.confirmationRequired) {
+        await this.router.navigate(['/login'], { queryParams: { created: '1', confirm: '1' } });
+      } else {
+        // A fresh page also initializes the authenticated shell when confirmations are off.
+        location.replace('/overview');
+      }
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Unable to connect. Please try again.';
     } finally {

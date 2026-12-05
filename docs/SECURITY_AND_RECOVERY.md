@@ -1,5 +1,7 @@
 # Security and recovery
 
+Hosted-stack update: Vercel + Supabase replaces .NET/LocalDB for new deployments. Follow VERCEL_SETUP.md for hosted authentication and backup requirements. This runbook remains for preserved local SQL Server data; DPAPI backups do not protect Supabase records.
+
 ## Current boundary
 
 Momentum now uses ASP.NET Core Identity, password hashes, HttpOnly SameSite=Strict session cookies, eight-hour absolute sessions, CSRF tokens on mutations, login rate limiting (20 requests/minute/IP) and account lockout (five failed attempts, 15 minutes). In-app signup is enabled with email/password validation, duplicate-account rejection, CSRF and rate limiting. Each new account starts with its own empty workspace. Email verification is not yet configured. All journal reads/writes require authentication and use the owner ID from the verified session. The database key is (OwnerId, Date), with a foreign key to Identity. Client-supplied ownership cannot select another account. Every future private-data endpoint must apply the same ownership rule.

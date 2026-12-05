@@ -16,4 +16,6 @@
 *.mdf
 *.ldf
 .local/
+.vercel/
+supabase/.temp/
 backups/
