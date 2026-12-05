@@ -90,3 +90,8 @@ Added reusable eye/eye-off controls for login, signup, confirmation and account 
 Frontend/backend builds, three calendar tests and 35 API checks passed before the final label-only refinement; final frontend build verification recorded in the task. Browser confirmed the controls appeared, but interaction verification was interrupted by repeated browser timeouts. No personal credentials used. Backend build retained the NuGet advisory-feed warning and a locked optional apphost cleanup warning. Full visual redesign remains deferred.
 
 Verification follow-up, 2026-12-05: all 35 API authentication, CSRF, ownership, validation, migration and encrypted backup/restore checks passed in isolated synthetic databases. Initial restricted run could not create encryption keys; rerun with LocalDB/key access passed. Temporary visual fixture was stopped after verification.
+
+## 2026-12-05 Cloud provisioning and first build
+Created Supabase Momentum in Mumbai on Free; initial SQL schema applied successfully through the SQL editor. Created Vercel momentum-ayush on Hobby with repository root, Other preset and production-only connection settings. First deployment failed at npm ci due to missing compiler peer lock entries. Added explicit development dependency pins; deployment and hosted authentication verification remain in progress. No existing personal records migrated; cloud backup restore is not verified.
+
+Repair verification: clean frontend npm ci and production build, three calendar tests, TypeScript checks, 26 API/Postgres checks and legacy backend build passed. Existing frontend tooling advisories and NuGet advisory-feed warning remain.

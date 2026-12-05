@@ -53,3 +53,7 @@ Use one small password-visibility component while preserving native input valida
 ## 2026-12-05 Writing-first journal
 Lead with one freewriting surface; keep guided prompts optional and collapsed. Preserve the eight-field persistence contract: slot zero (previously the planning answer) is displayed as the main writing surface, while slots one through seven retain their existing prompt meanings. No answers are moved or discarded. A separate story field can be introduced with a versioned migration if independent planning becomes a real feature.
 Use a three-row editor layout with one scrolling middle region instead of a sticky footer inside the form. Track the visual viewport for keyboard-constrained space, with safe-area padding; physical Safari testing is still required. Resize textareas after rendered model changes as well as typing and window resizing so reopened answers cannot be clipped.
+
+## 2026-12-05 Vercel compiler dependency repair
+Pin @emnapi/core and @emnapi/runtime 1.11.3 as frontend development dependencies. Vercel's clean Linux install rejected the Windows-generated lockfile because these optional compiler peers were only recorded under a bundled platform package. Explicit root entries preserve reproducible npm ci rather than bypassing the lockfile in production.
+
