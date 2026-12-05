@@ -2,6 +2,8 @@
 
 Version 1.0 · Draft for review · 2 December 2026
 
+Scope amendment, 3 December 2026: the owner requested in-app account signup. A Create account screen now replaces operator-only provisioning as the normal entry point, using server-side Identity password hashing and isolated ownership. This supersedes the original no-public-registration proposal below. The app remains local-development only until hosting release gates are complete.
+
 Momentum is a private personal operating system for translating long-term intentions into manageable daily actions, recording reflection, and understanding progress. It brings personal goals, creative work, and professional development together while supporting sustainable rest. Its first planning horizon is 2027; dates, data models, and navigation must support any year.
 
 This document establishes the proposed product contract and architecture boundaries. It authorizes no application implementation. Requirements and architectural decisions must be reviewed before implementation begins.

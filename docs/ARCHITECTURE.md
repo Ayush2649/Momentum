@@ -6,17 +6,19 @@ The shell owns navigation and appearance. The workspace feature supplies the ini
 
 ## Persistence contract
 GET /api/days/{year} returns recorded days for 1900–2200.
-PUT /api/days/{date} accepts rest, module, eight reflection strings, version and IANA timezone. Each field is limited to 10,000 characters. One record exists per date in this single-owner development database. Version is an EF concurrency token. A stale update returns 409. Future reflections are rejected using server time converted to the supplied timezone. Future rest planning is allowed.
+PUT /api/days/{date} accepts rest, module, eight reflection strings, version and IANA timezone. Each field is limited to 10,000 characters. One record exists per owner/date, keyed by (OwnerId, Date) and linked to ASP.NET Core Identity. Both endpoints require authentication; all queries and writes derive OwnerId from the verified session, never client input. Version is an EF concurrency token. A stale update returns 409. Future reflections are rejected using server time converted to the supplied timezone. Future rest planning is allowed.
 
 Local date strings remain date-only values. Calendar activity derives from nonblank saved reflection, with one contribution per day. Rest is independent. No fabricated events are seeded. Module attribution currently applies to the whole entry; independently editable module sections are a follow-up schema change.
 
 ## Development boundary
-The backend refuses non-Development startup, binds to loopback, checks remote address and Host, requires a custom header for writes, enables no CORS policy, and sets no-store. Angular proxies API requests. These are local-development protections, not a substitute for authentication. Anyone with access to this machine can access this development workspace.
+The backend refuses non-Development startup, binds to loopback, checks remote address and Host, enables no CORS policy, and sets no-store. Angular proxies API requests. ASP.NET Core Identity handles HttpOnly same-origin cookies, password hashing, lockout and session revocation. Anti-forgery tokens protect all mutations, including sign-in. Account creation uses the in-app signup form and a CSRF/rate-limited Identity registration endpoint. Recovery remains a local operator command; email verification/recovery is not yet configured. See SECURITY_AND_RECOVERY.md for the exact boundary and hosting gates.
 
-Before private release implement ASP.NET Core Identity with secure same-origin cookie sessions, owner-scoped queries, CSRF defenses, recovery and session revocation. Hosting is unselected. Do not deploy this milestone.
+Hosting is unselected. Local Windows DPAPI protects persistent Data Protection keys used for cookies and encrypted backup envelopes. Hosted deployment needs managed persistent key storage, HTTPS, secrets and independently recoverable off-device backups. Do not deploy this milestone.
 
-EnsureCreated is development bootstrap only. Introduce reviewed EF migrations before schema evolution; preserve existing local records through an explicit migration path. API failures retain the frontend draft and never report Saved.
+Reviewed EF migrations replace EnsureCreated. Startup refuses pending migrations; an explicit admin command backs up before applying them. The first migration renames old unowned Days to LegacyDays; explicit account assignment is transactional and backed up. SQL checksum backups are encrypted outside the repository. Restore only targets a new MomentumRestore_ database and runs DBCC CHECKDB. API failures retain the frontend draft and never report Saved.
 
 ## Deferred platform capabilities
-Autosave, journal deletion/search, configurable timezone/week start, multiple module reflection sections, authentication, PWA, data export/deletion and backup restoration remain open. Chart.js will be introduced when the reporting feature has real metrics to visualize.
+Autosave, journal deletion/search, configurable timezone/week start, multiple module reflection sections, PWA, data export/deletion and off-device disaster recovery remain open. Chart.js will be introduced when the reporting feature has real metrics to visualize. The supplied Stitch foundation board is implemented as a shared visual system in ascent.css with local fonts and decorative assets. Detailed per-screen Stitch designs can refine the existing layouts.
 
+## Journal presentation
+The writing-first editor presents reflection slot zero as freewriting and the remaining seven slots as optional prompts, without altering the persisted contract or deleting historical plans. AutoGrow reacts to rendered value changes, input and viewport resizing. Header and save controls occupy separate grid rows outside the scrolling editor body. Explicit saves retain concurrency and unsaved-draft protection.

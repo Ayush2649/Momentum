@@ -1,6 +1,9 @@
+import { authenticated, signedOutOnly } from './core/auth';
 import { Routes } from '@angular/router';
 import type { Workspace } from './workspace/workspace';
 export const routes: Routes = [
+  { path:'login', canActivate:[signedOutOnly], loadComponent:()=>import('./auth/login').then(m=>m.Login) },
+  { path:'signup', canActivate:[signedOutOnly], loadComponent:()=>import('./auth/signup').then(m=>m.Signup) },
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
   ...[
     'overview',
@@ -14,6 +17,7 @@ export const routes: Routes = [
     'settings',
   ].map((path) => ({
     path,
+    canActivate: [authenticated],
     canDeactivate: [(component: Workspace) => component.canLeave()],
     loadComponent: () => import('./workspace/workspace').then((m) => m.Workspace),
   })),

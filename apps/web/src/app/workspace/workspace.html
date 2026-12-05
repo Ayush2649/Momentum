@@ -1,8 +1,8 @@
-<div class="page">
-  <header class="page-heading">
+<div class="page" [attr.data-page]="page" [attr.inert]="selected() ? '' : null">
+  <header class="page-heading" [class.overview-hero]="page === 'overview'">
     <div>
       <p class="eyebrow">{{ today | date: 'EEEE, MMMM d, yyyy' }}</p>
-      <h1>{{ titles[page] }}</h1>
+      <h1>{{ page === 'overview' ? 'Make room for what matters.' : titles[page] }}</h1>
       <p class="subtitle">
         {{
           page === 'overview'
@@ -11,7 +11,7 @@
         }}
       </p>
     </div>
-    <button class="primary" (click)="open(today)">＋ Daily reflection</button>
+    <button class="primary" (click)="open(today)">＋ Reflect on today</button>
   </header>
   @if (store.error()) {
     <div class="notice" role="alert">
@@ -79,61 +79,116 @@
           </select></label
         ><span class="muted">Rest is part of the rhythm.</span>
       </div>
-      <div
-        class="calendar-scroll"
-        role="region"
-        aria-label="Annual activity calendar, scroll horizontally on small screens"
-        tabindex="0"
-      >
-        <div class="months">
-          @for (
-            month of [
-              'Jan',
-              'Feb',
-              'Mar',
-              'Apr',
-              'May',
-              'Jun',
-              'Jul',
-              'Aug',
-              'Sep',
-              'Oct',
-              'Nov',
-              'Dec',
-            ];
-            track month
-          ) {
-            <span>{{ month }}</span>
+      <div class="month-calendar">
+        <div class="month-toolbar">
+          <label
+            ><span class="sr-only">Month</span
+            ><select [ngModel]="month()" (ngModelChange)="month.set(+$event)">
+              @for (name of monthNames; track name; let i = $index) {
+                <option [ngValue]="i">{{ name }} {{ year() }}</option>
+              }
+            </select></label
+          ><button
+            (click)="
+              month.set(+today.slice(5, 7) - 1);
+              year() === +today.slice(0, 4) ? null : changeYear(+today.slice(0, 4) - year())
+            "
+          >
+            This month
+          </button>
+        </div>
+        <div class="month-grid" role="group" aria-label="Monthly activity calendar">
+          @for (name of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; track name) {
+            <span class="month-weekday">{{ name }}</span>
+          }
+          @for (blank of monthOffset(); track $index) {
+            <span></span>
+          }
+          @for (date of monthDates(); track date; let i = $index) {
+            <button
+              class="month-day"
+              [id]="'month-' + date"
+              [class.has-activity]="active(date)"
+              [class.rest]="record(date)?.rest"
+              [class.today]="date === today"
+              [class.future]="date > today"
+              [attr.aria-label]="label(date)"
+              [attr.aria-current]="date === today ? 'date' : null"
+              (click)="open(date)"
+              (keydown)="monthKeyboard($event, i)"
+            >
+              {{ +date.slice(8) }}
+              @if (active(date)) {
+                <span class="activity-dot" aria-hidden="true"></span>
+              }
+              @if (record(date)?.rest) {
+                <span class="rest-dot" aria-hidden="true">·</span>
+              }
+            </button>
           }
         </div>
-        <div class="calendar-body">
-          <div class="weekdays">
-            <span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span
-            ><span>Sun</span>
+        <p class="calendar-note">
+          Tap a date to reflect or plan rest. Every month is yours to explore.
+        </p>
+      </div>
+      <details class="year-details" [open]="annualOpen()">
+        <summary>Explore the full year</summary>
+        <div
+          class="calendar-scroll"
+          role="region"
+          aria-label="Annual activity calendar, scroll horizontally on small screens"
+          tabindex="0"
+        >
+          <div class="months">
+            @for (
+              month of [
+                'Jan',
+                'Feb',
+                'Mar',
+                'Apr',
+                'May',
+                'Jun',
+                'Jul',
+                'Aug',
+                'Sep',
+                'Oct',
+                'Nov',
+                'Dec',
+              ];
+              track month
+            ) {
+              <span>{{ month }}</span>
+            }
           </div>
-          <div class="heatmap">
-            @for (blank of offset(); track $index) {
-              <span></span>
-            }
-            @for (date of dates(); track date; let i = $index) {
-              <button
-                [id]="'day-' + date"
-                class="day"
-                [class.recorded]="active(date)"
-                [class.rest]="record(date)?.rest"
-                [class.today]="date === today"
-                [class.future]="date > today"
-                [attr.aria-label]="label(date)"
-                [title]="label(date)"
-                (click)="open(date)"
-                (keydown)="keyboard($event, i)"
-              >
-                {{ record(date)?.rest ? '·' : '' }}
-              </button>
-            }
+          <div class="calendar-body">
+            <div class="weekdays">
+              <span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span
+              ><span>Sun</span>
+            </div>
+            <div class="heatmap">
+              @for (blank of offset(); track $index) {
+                <span></span>
+              }
+              @for (date of dates(); track date; let i = $index) {
+                <button
+                  [id]="'day-' + date"
+                  class="day"
+                  [class.recorded]="active(date)"
+                  [class.rest]="record(date)?.rest"
+                  [class.today]="date === today"
+                  [class.future]="date > today"
+                  [attr.aria-label]="label(date)"
+                  [title]="label(date)"
+                  (click)="open(date)"
+                  (keydown)="keyboard($event, i)"
+                >
+                  {{ record(date)?.rest ? '·' : '' }}
+                </button>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      </details>
       <div class="calendar-footer">
         <span
           >{{
@@ -194,8 +249,9 @@
       </div>
       @for (entry of entries().slice(0, page === 'overview' ? 3 : 100); track entry.date) {
         <button class="journal-row" (click)="open(entry.date)">
-          <strong>{{ entry.date | date: 'MMM d, yyyy' }}</strong
-          ><span>{{ entry.reflection[0] || entry.reflection[7] || 'Daily reflection' }}</span
+          <strong>{{ entry.date | date: 'MMM d, yyyy' }}</strong><span>{{
+            entry.reflection[0] || entry.reflection[7] || 'Daily reflection'
+          }}</span
           ><small>{{ entry.module }}</small>
         </button>
       } @empty {
@@ -220,16 +276,17 @@
     </section>
   }
   @if (page === 'settings') {
+ <app-account/>
     <section class="simple-section">
       <h2>Appearance</h2>
       <p>
-        Use the sun or moon control in the sidebar to switch themes. Your choice stays on this
+        Use the sun or moon control in the navigation to switch themes. Your choice stays on this
         device.
       </p>
       <h2>Dates and privacy</h2>
       <p>
-        Dates use your device timezone. This development workspace runs locally. Sign-in, exports
-        and account controls are required before a private release.
+        Dates use your device timezone. Your records are stored privately in the local database.
+        Cloud sync and data exports are not available yet.
       </p>
     </section>
   }
@@ -237,51 +294,78 @@
 </div>
 @if (selected() && draft) {
   <div class="drawer-backdrop" (click)="close()"></div>
-  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="day-title">
-    <div class="section-heading">
-      <span class="eyebrow">DAILY OVERVIEW</span
-      ><button (click)="close()" aria-label="Close day overview">Close</button>
-    </div>
-    <h2 id="day-title">{{ selected() | date: 'EEEE, MMMM d' }}</h2>
-    <label class="rest-control"
-      ><input type="checkbox" [(ngModel)]="draft.rest" (ngModelChange)="dirty = true" /> Planned
-      rest day</label
-    >
-    <p class="muted">Rest and reflection can share a day.</p>
-    <label
-      >Reflection area<select [(ngModel)]="draft.module" (ngModelChange)="dirty = true">
-        <option value="personal">Personal</option>
-        <option value="bit-by-bit">Bit by Bit</option>
-        <option value="teliorhythm">Teliorhythm</option>
-        <option value="growth">Professional growth</option>
-      </select></label
-    >
-    @if (draft.date <= today) {
-      @for (prompt of prompts; track prompt; let i = $index) {
-        <label class="prompt"
-          >{{ prompt
-          }}<textarea
-            rows="3"
-            maxlength="10000"
-            [(ngModel)]="draft.reflection[i]"
-            (ngModelChange)="dirty = true"
-            placeholder="A few words, if you like…"
-          ></textarea>
-        </label>
+  <section class="drawer journal-editor" role="dialog" aria-modal="true" aria-labelledby="day-title"
+    [style.--editor-height]="editorHeight() + 'px'" [style.--editor-top]="editorTop() + 'px'">
+    <header class="journal-header">
+      <div><span class="eyebrow">YOUR JOURNAL</span>
+        <h2 id="day-title">{{ selected() | date: 'EEEE, MMMM d' }}</h2>
+      </div>
+      <button class="journal-close" (click)="close()" aria-label="Close journal" [disabled]="saving">✕</button>
+    </header>
+    <div class="journal-scroll">
+      <div class="journal-context">
+        <span>{{ draft.module === 'personal' ? 'Personal' : draft.module === 'growth' ? 'Professional growth' : draft.module === 'bit-by-bit' ? 'Bit by Bit' : 'Teliorhythm' }}{{ draft.rest ? ' · Rest day' : '' }}</span>
+        <button class="text-button" (click)="detailsOpen.set(!detailsOpen())" [attr.aria-expanded]="detailsOpen()" aria-controls="journal-options">Day details</button>
+      </div>
+      @if (detailsOpen()) {
+        <div id="journal-options" class="journal-options">
+          <label for="journal-area">Reflection area</label>
+          <select id="journal-area" [(ngModel)]="draft.module" (ngModelChange)="markChanged()">
+            <option value="personal">Personal</option><option value="bit-by-bit">Bit by Bit</option>
+            <option value="teliorhythm">Teliorhythm</option><option value="growth">Professional growth</option>
+          </select>
+          <label class="rest-control"><input type="checkbox" [(ngModel)]="draft.rest" (ngModelChange)="markChanged()" /> Planned rest day</label>
+          <p class="muted">Rest and reflection can share a day.</p>
+        </div>
       }
-    } @else {
-      <p>Plan rest for this date. Reflection becomes available when the day arrives.</p>
-    }
-    <p class="muted">
-      Tasks, accomplishments and analytics will appear here as their modules become available.
-    </p>
-    <div class="save-bar">
-      <span role="status">{{
-        status || (dirty ? 'Unsaved changes' : 'All fields are optional')
-      }}</span
-      ><button class="primary" (click)="save()" [disabled]="saving || !dirty || !!store.error()">
-        {{ saving ? 'Saving…' : 'Save day' }}
-      </button>
+      @if (draft.date <= today) {
+        <div class="journal-writing">
+          <label for="journal-story">What's on your mind?</label>
+          <p id="journal-hint">A moment, a thought, a little of your day. Start anywhere.</p>
+          <textarea appAutoGrow id="journal-story" rows="7" maxlength="10000"
+            [(ngModel)]="draft.reflection[0]" (ngModelChange)="markChanged()"
+            aria-describedby="journal-hint" placeholder="Today…"></textarea>
+          @if (draft.reflection[0].length >= 9500) {
+            <p class="journal-limit">{{ draft.reflection[0].length }} / 10,000 characters</p>
+          }
+        </div>
+        <section class="journal-prompts" aria-labelledby="prompt-title">
+          <h3 id="prompt-title">A little inspiration</h3>
+          <p class="muted">Only if it helps. You don't need to answer everything.</p>
+          @for (prompt of prompts.slice(1); track prompt; let offset = $index) {
+            <div class="journal-prompt">
+              <button class="prompt-toggle" (click)="togglePrompt(offset + 1)"
+                [attr.aria-expanded]="expandedPrompt() === offset + 1"
+                [attr.aria-controls]="'prompt-answer-' + (offset + 1)">
+                <span>{{ prompt }} @if (draft.reflection[offset + 1].trim()) { <small>Note added</small> }</span>
+                <span aria-hidden="true">{{ expandedPrompt() === offset + 1 ? '−' : '+' }}</span>
+              </button>
+              @if (expandedPrompt() === offset + 1) {
+                <div [id]="'prompt-answer-' + (offset + 1)" class="prompt-answer">
+                  <textarea appAutoGrow rows="4" maxlength="10000" [attr.aria-label]="prompt"
+                    [(ngModel)]="draft.reflection[offset + 1]" (ngModelChange)="markChanged()"
+                    placeholder="A few words, if you like…"></textarea>
+                  @if (draft.reflection[offset + 1].length >= 9500) {
+                    <p class="journal-limit">{{ draft.reflection[offset + 1].length }} / 10,000 characters</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+      } @else {
+        <div class="journal-future"><h3>Leave a little room for rest.</h3>
+          <p>Reflection opens when this day arrives. You can plan a rest day now.</p>
+          <label class="rest-control"><input type="checkbox" [(ngModel)]="draft.rest" (ngModelChange)="markChanged()" /> Plan a rest day</label>
+        </div>
+      }
+      @if (store.error()) { <p class="notice" role="alert">{{ store.error() }} Close this draft and retry loading before editing.</p> }
     </div>
+    <footer class="save-bar journal-save">
+      <p class="journal-save-status" role="status" aria-live="polite">{{ status || (dirty ? 'Unsaved changes' : 'Your space. Your pace.') }}</p>
+      <button class="primary" (click)="save()" [disabled]="saving || !dirty || !!store.error()">
+        {{ saving ? 'Saving…' : status === 'Saved' && !dirty ? 'Saved' : 'Save entry' }}
+      </button>
+    </footer>
   </section>
 }

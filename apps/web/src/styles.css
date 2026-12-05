@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+
 :root {
   font-family:
     Inter,
@@ -153,7 +154,7 @@ aside {
   color: var(--muted);
   margin-top: 3px;
 }
-.collapse {
+.sidebar-toggle {
   position: absolute;
   right: 10px;
   top: 92px;
@@ -604,7 +605,7 @@ input[type='date'] {
 .collapsed .avatar {
   display: none;
 }
-.collapsed .collapse {
+.collapsed .sidebar-toggle {
   position: static;
   margin-bottom: 18px;
 }
@@ -648,7 +649,7 @@ input[type='date'] {
   .nav-caption,
   .sidebar-bottom > div,
   .avatar,
-  .collapse {
+  .sidebar-toggle {
     display: none !important;
   }
   .brand {

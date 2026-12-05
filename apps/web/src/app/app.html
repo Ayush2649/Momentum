@@ -1,42 +1,94 @@
+@if(!auth.user()){<router-outlet/>} @else {
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell" [class.collapsed]="collapsed()">
-  <aside>
-    <div class="brand">
-      <span class="brand-mark">m</span
-      ><strong>momentum<span class="brand-caption">A little, every day.</span></strong>
-    </div>
+  <aside class="desktop-sidebar">
+    <a routerLink="/overview" class="brand" aria-label="Momentum overview"
+      ><img src="momentum.svg" width="36" height="36" alt="" /><strong
+        >momentum<span class="brand-caption">A little, every day.</span></strong
+      ></a
+    >
     <button
-      class="collapse icon-button"
+      class="sidebar-toggle icon-button"
       (click)="collapsed.set(!collapsed())"
       aria-label="Toggle sidebar"
       [attr.aria-expanded]="!collapsed()"
     >
-      <lucide-icon [img]="icons.PanelLeft" size="18" />
+      <lucide-icon [img]="icons.PanelLeft" size="20" />
     </button>
     <div class="nav-caption">YOUR WORKSPACE</div>
     <nav aria-label="Main navigation">
       @for (item of nav; track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active" [title]="item.label"
-          ><lucide-icon [img]="item.icon" size="18" /><span>{{ item.label }}</span></a
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="item.label"
+          [title]="item.label"
+          ><lucide-icon [img]="item.icon" size="20" /><span>{{ item.label }}</span></a
         >
       }
     </nav>
     <div class="sidebar-bottom">
-      <span class="avatar">M</span>
       <div><strong>Personal workspace</strong><small>Room to grow.</small></div>
       <button
         class="icon-button"
         (click)="toggleTheme()"
         [attr.aria-label]="dark() ? 'Use light theme' : 'Use dark theme'"
       >
-        <lucide-icon [img]="dark() ? icons.Sun : icons.Moon" size="18" />
+        <lucide-icon [img]="dark() ? icons.Sun : icons.Moon" size="20" />
       </button>
     </div>
   </aside>
   <main id="main" tabindex="-1">
+    <header class="mobile-header">
+      <a routerLink="/overview" class="brand" aria-label="Momentum overview"
+        ><img src="momentum.svg" width="32" height="32" alt="" /><strong>momentum</strong></a
+      ><button
+        class="icon-button"
+        (click)="toggleTheme()"
+        [attr.aria-label]="dark() ? 'Use light theme' : 'Use dark theme'"
+      >
+        <lucide-icon [img]="dark() ? icons.Sun : icons.Moon" size="20" />
+      </button>
+    </header>
+    @if (mobileOpen()) {
+      <section class="mobile-menu" id="mobile-menu" aria-label="All workspaces">
+        <div class="section-heading">
+          <h2>Your workspace</h2>
+          <button (click)="mobileOpen.set(false)">Close menu</button>
+        </div>
+        <nav aria-label="All modules">
+          @for (item of nav; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              (click)="mobileOpen.set(false)"
+              ><lucide-icon [img]="item.icon" size="20" /><span>{{ item.label }}</span></a
+            >
+          }
+        </nav>
+      </section>
+    }
     <div class="topbar">
       <span>Personal / Workspace</span><span class="local-label">Local development</span>
     </div>
     <router-outlet />
   </main>
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    @for (item of mobileNav; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="mobileOpen.set(false)"
+        ><lucide-icon [img]="item.icon" size="21" /><span>{{ item.label }}</span></a
+      >
+    }
+    <button (click)="toggleMenu()" [attr.aria-expanded]="mobileOpen()" aria-controls="mobile-menu">
+      <lucide-icon [img]="icons.Menu" size="21" /><span>More</span>
+    </button>
+  </nav>
 </div>
+
+}

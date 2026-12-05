@@ -1,4 +1,6 @@
-import { Component, computed, inject, signal, HostListener } from '@angular/core';
+import { Account } from '../auth/account';
+import { AutoGrow } from './auto-grow';
+import { ChangeDetectorRef, Component, computed, inject, signal, HostListener, OnDestroy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -6,15 +8,53 @@ import { Store } from '../core/store';
 import { DayRecord, yearDates, localDate, hasEntry } from '../core/models';
 @Component({
   selector: 'app-workspace',
-  imports: [FormsModule, RouterLink, DatePipe],
+  imports: [FormsModule, RouterLink, DatePipe, Account, AutoGrow],
   templateUrl: './workspace.html',
 })
-export class Workspace {
+export class Workspace implements OnDestroy {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   store = inject(Store);
   route = inject(ActivatedRoute);
   page = this.route.snapshot.url[0]?.path ?? 'overview';
   today = localDate();
   year = signal(new Date().getFullYear());
+  annualOpen = signal(matchMedia('(min-width: 1200px) and (pointer: fine)').matches);
+  @HostListener('window:resize') resizeCalendar() {
+    this.annualOpen.set(matchMedia('(min-width: 1200px) and (pointer: fine)').matches);
+  }
+  month = signal(new Date().getMonth());
+  monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  monthDates = computed(() =>
+    this.dates().filter((d) => Number(d.slice(5, 7)) === this.month() + 1),
+  );
+  monthOffset = computed(() =>
+    Array((new Date(this.year(), this.month(), 1).getDay() + 6) % 7).fill(0),
+  );
+  private returnFocus: HTMLElement | null = null;
+  editorHeight = signal(window.visualViewport?.height ?? window.innerHeight);
+  editorTop = signal(window.visualViewport?.offsetTop ?? 0);
+  private readonly updateEditorViewport = () => {
+    this.editorHeight.set(window.visualViewport?.height ?? window.innerHeight);
+    this.editorTop.set(window.visualViewport?.offsetTop ?? 0);
+  };
+  ngOnDestroy() {
+    window.visualViewport?.removeEventListener('resize', this.updateEditorViewport);
+    window.visualViewport?.removeEventListener('scroll', this.updateEditorViewport);
+    document.body.classList.remove('day-open');
+  }
   dates = computed(() => yearDates(this.year()));
   offset = computed(() => Array((new Date(this.year(), 0, 1).getDay() + 6) % 7).fill(0));
   selected = signal<string | null>(null);
@@ -23,6 +63,15 @@ export class Workspace {
   dirty = false;
   saving = false;
   status = '';
+  expandedPrompt = signal<number | null>(null);
+  detailsOpen = signal(false);
+  markChanged() {
+    this.dirty = true;
+    if (!this.saving) this.status = '';
+  }
+  togglePrompt(index: number) {
+    this.expandedPrompt.update(current => current === index ? null : index);
+  }
   prompts = [
     'What did I plan today?',
     'What did I accomplish?',
@@ -58,6 +107,8 @@ export class Workspace {
     ) + 1;
   progress = Math.round((this.elapsed / yearDates(new Date().getFullYear()).length) * 100);
   constructor() {
+    window.visualViewport?.addEventListener('resize', this.updateEditorViewport);
+    window.visualViewport?.addEventListener('scroll', this.updateEditorViewport);
     void this.store.load(this.year());
   }
   record(date: string) {
@@ -93,6 +144,8 @@ export class Workspace {
       this.year.set(year);
       await this.store.load(year);
     }
+    this.returnFocus = document.activeElement as HTMLElement;
+    document.body.classList.add('day-open');
     this.selected.set(date);
     this.draft = structuredClone(
       this.record(date) ?? {
@@ -104,6 +157,8 @@ export class Workspace {
       },
     );
     this.status = '';
+    this.expandedPrompt.set(null);
+    this.detailsOpen.set(false);
     this.dirty = false;
     setTimeout(() => document.querySelector<HTMLElement>('.drawer button')?.focus());
   }
@@ -115,6 +170,8 @@ export class Workspace {
       this.selected.set(null);
       this.draft = null;
       this.dirty = false;
+      document.body.classList.remove('day-open');
+      setTimeout(() => this.returnFocus?.focus());
     }
   }
   async save() {
@@ -136,6 +193,23 @@ export class Workspace {
       this.status = (e as Error).message;
     } finally {
       this.saving = false;
+      this.changeDetector.markForCheck();
+    }
+  }
+  monthKeyboard(event: KeyboardEvent, index: number) {
+    const delta: Record<string, number> = {
+      ArrowDown: 7,
+      ArrowUp: -7,
+      ArrowRight: 1,
+      ArrowLeft: -1,
+    };
+    if (delta[event.key]) {
+      event.preventDefault();
+      const date =
+        this.monthDates()[
+          Math.max(0, Math.min(this.monthDates().length - 1, index + delta[event.key]))
+        ];
+      document.getElementById('month-' + date)?.focus();
     }
   }
   keyboard(event: KeyboardEvent, index: number) {
@@ -157,13 +231,17 @@ export class Workspace {
   }
   @HostListener('document:keydown', ['$event']) dialogKey(e: KeyboardEvent) {
     if (!this.selected()) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (this.dirty) void this.save();
+    }
     if (e.key === 'Escape') this.close();
     if (e.key === 'Tab') {
       const items = Array.from(
         document.querySelectorAll<HTMLElement>(
-          '.drawer button:not(:disabled), .drawer input, .drawer select, .drawer textarea',
+          '.drawer button:not(:disabled), .drawer input:not(:disabled), .drawer select:not(:disabled), .drawer textarea:not(:disabled)',
         ),
-      );
+      ).filter(element => element.getClientRects().length > 0);
       const first = items[0],
         last = items.at(-1);
       if (e.shiftKey && document.activeElement === first) {

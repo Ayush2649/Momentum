@@ -10,3 +10,10 @@
 *.user
 *.log
 
+# Private database files and recovery artifacts
+*.bak
+*.mbackup
+*.mdf
+*.ldf
+.local/
+backups/
