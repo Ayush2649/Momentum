@@ -209,7 +209,7 @@ Do not rerun an initial migration blindly. Confirm target/schema and recovery pl
 | Google APIs | YouTube Data API v3 and YouTube Analytics API confirmed enabled |
 | Google consent app | Momentum; two read-only YouTube scopes; owner-approved support/developer contacts saved |
 | Google OAuth client | Web client created by owner; downloaded JSON validated against correct project and callback, secret not displayed |
-| Google audience | External / Testing; owner approved the signed-in account and **one test user was saved and verified** on 6 December |
+| Google audience | External / Testing; owner approved both intended accounts and **two test users were saved and verified** on 6 December |
 | Vercel CLI | Owner completed authenticator verification; official CLI logged in and linked to the existing Momentum project/team |
 
 Vercel rewrites `/api/*` to the server function and other routes to Angular. Build output is `apps/web/dist/web/browser`. Do not set Vercel Root Directory to `apps/web`.
@@ -224,9 +224,9 @@ Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Previ
 
 ## 8. Exact next steps for YouTube setup
 
-1. **Google test-user setup completed:** the owner approved the signed-in account, and the Audience page confirms one test user. When connecting each workspace, confirm that this account manages the intended channel; other managing accounts would need separate approval and addition.
+1. **Google test-user setup completed:** Audience confirms two owner-approved test users. The first connection attempt selected an account different from the initial allowed account and returned access_denied. After explicit owner approval, the missing account was added; a fresh retry passed the test-user gate and reached the Google testing-app warning. Other managing accounts would need separate approval and addition.
 2. **Vercel setup completed:** login, project link, all three Production secrets and production redeploy verified. Do not regenerate the encryption key or duplicate the OAuth client.
-3. Complete the open Google account chooser for Bit by Bit, select the intended channel/Brand Account, and let the owner approve the two read-only scopes. OAuth state expires after ten minutes; if needed, restart from the channel page's Connect with Google action.
+3. The corrected Bit by Bit flow reached the Google "hasn't verified this app" testing warning. Let the owner review the warning and two read-only scopes, select the intended channel/Brand Account, and complete consent. OAuth state expires after ten minutes; if needed, restart from the channel page's Connect with Google action.
 4. Repeat the connection from Teliorhythm and verify its returned channel identity independently. If it uses another Google account, that managing account must be added as a test user first with owner approval.
 5. Arrange a separately protected portable backup of the encryption key; the local DPAPI copy alone does not cover loss of the Windows account/device.
 6. Verify channel name/ID and compare report dates/values with YouTube Studio. Verify both channels, access-token refresh, declined/revoked consent, quota/outage handling and disconnect/reconnect.
