@@ -2,7 +2,9 @@
   "name": "momentum",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "build": "npm run typecheck && npm --prefix apps/web ci && npm --prefix apps/web run build && node scripts/check-web-output.mjs",
     "test": "node --test tests/server/*.test.ts",
@@ -12,7 +14,8 @@
   "dependencies": {
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.87.0",
-    "cookie": "^1.0.2"
+    "cookie": "^1.0.2",
+    "google-auth-library": "^11.3.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",

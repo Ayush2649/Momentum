@@ -359,3 +359,42 @@ a { font-weight: 600; }
     padding-right: max(20px, env(safe-area-inset-right));
   }
 }
+
+/* Growth dashboard: the same cards stack from phone through wide workspace. */
+.growth-section { margin: 32px 0 40px; min-width: 0; }
+.growth-section .section-heading { align-items: center; flex-wrap: wrap; gap: 16px; }
+.growth-section .section-heading p { margin: 8px 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 20px 0; }
+.metric-grid article { min-width: 0; border: 1px solid var(--line); background: var(--surface); padding: 22px; border-radius: 18px; }
+.metric-grid span, .metric-grid small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.metric-grid strong { display: block; font-size: clamp(28px,3vw,40px); font-weight: 500; letter-spacing: -.04em; margin: 12px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.metric-grid .metric-date { font-size: 29px; }
+.growth-charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.growth-card { min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; padding: 24px; }
+.growth-card h3, .channel-heading h3 { margin: 4px 0 12px; font-size: 20px; }
+.trend-canvas { height: 240px; position: relative; width: 100%; min-width: 0; margin-top: 20px; }
+.chart-data { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+.chart-data summary { min-height: 44px; cursor: pointer; display: flex; align-items: center; }
+.chart-table { max-height: 260px; overflow: auto; }
+.chart-table table { border-collapse: collapse; width: 100%; }
+.chart-table td, .chart-table th { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.chart-note { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 16px 0; }
+.chart-empty, .integration-setup { padding: 30px; border: 1px dashed var(--line); border-radius: 18px; background: var(--soft); }
+.chart-empty { text-align: center; border: 0; margin-top: 16px; }
+.chart-empty > span { color: var(--accent); font-size: 30px; }
+.chart-empty p, .integration-setup p { color: var(--muted); max-width: 64ch; line-height: 1.7; }
+.channel-tabs, .range-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.channel-tabs button, .range-tabs button { min-height: 44px; border-radius: 24px; padding: 10px 18px; }
+.channel-tabs [aria-pressed='true'], .range-tabs [aria-pressed='true'] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.channel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
+.channel-heading h3 { overflow-wrap: anywhere; margin-top: 12px; }
+@media (max-width: 1100px) { .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .growth-charts { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 600px) {
+  .growth-section { margin-block: 24px 32px; }
+  .metric-grid { gap: 10px; }
+  .metric-grid article { padding: 16px; border-radius: 14px; }
+  .metric-grid strong, .metric-grid .metric-date { font-size: 28px; }
+  .growth-card { padding: 18px; border-radius: 16px; }
+  .trend-canvas { height: 220px; }
+  .integration-setup, .chart-empty { padding: 22px 18px; }
+}

@@ -78,6 +78,8 @@ test('Vercel HTTP contract, CSRF, auth and save failures', async t => {
     });
     await t.test('anonymous reads denied',async()=>{
       assert.equal((await request('/api/days/2000')).status,401);
+      assert.equal((await request('/api/youtube')).status,401);
+      assert.equal((await request('/api/youtube/callback?state=bad')).status,401);
     });
     await t.test('signup validates and exposes email-confirmation state',async()=>{
       assert.equal((await request('/api/auth/register','POST',{email:'bad',password:'short'})).status,400);

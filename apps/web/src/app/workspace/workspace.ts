@@ -1,5 +1,8 @@
 import { Account } from '../auth/account';
 import { AutoGrow } from './auto-grow';
+import { TrendChart } from '../insights/trend-chart';
+import { YoutubePanel } from '../insights/youtube-panel';
+import { activitySummary } from '../insights/activity';
 import { ChangeDetectorRef, Component, computed, inject, signal, HostListener, OnDestroy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +11,7 @@ import { Store } from '../core/store';
 import { DayRecord, yearDates, localDate, hasEntry } from '../core/models';
 @Component({
   selector: 'app-workspace',
-  imports: [FormsModule, RouterLink, DatePipe, Account, AutoGrow],
+  imports: [FormsModule, RouterLink, DatePipe, Account, AutoGrow, TrendChart, YoutubePanel],
   templateUrl: './workspace.html',
 })
 export class Workspace implements OnDestroy {
@@ -23,6 +26,7 @@ export class Workspace implements OnDestroy {
     this.annualOpen.set(matchMedia('(min-width: 1200px) and (pointer: fine)').matches);
   }
   month = signal(new Date().getMonth());
+  activity = computed(() => activitySummary(this.store.days(),this.year(),this.today));
   monthNames = [
     'January',
     'February',

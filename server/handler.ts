@@ -3,6 +3,7 @@ import { parse, serialize } from 'cookie';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { appendCookie, configuration, passwordClient, sessionClient } from './supabase.ts';
 import { validDate, validEmail, validJournal, validPassword } from './validation.ts';
+import { youtubeRoute, YouTubeError } from './youtube.ts';
 
 class RequestError extends Error {
   status: number;
@@ -114,6 +115,11 @@ export function createHandler(deps = dependencies) {
       if (active.error) throw new RequestError(503, 'The database is not ready. Please retry after setup.');
       if (!active.data) { json(res, 401, { message: 'Your session ended. Sign in again.' }); return; }
       if (path === '/api/auth/me' && method === 'GET') { json(res, 200, { email: user.email }); return; }
+      if (path === '/api/youtube' || path.startsWith('/api/youtube/')) {
+        const result = await youtubeRoute(req, res, path, url, client, user.id, config.origin, () => body(req));
+        if (!res.writableEnded) json(res, 200, result);
+        return;
+      }
       if (['/api/auth/logout', '/api/auth/revoke-sessions'].includes(path) && method === 'POST') {
         const { error } = await client.auth.signOut({ scope: path.endsWith('revoke-sessions') ? 'global' : 'local' });
         if (error) throw new RequestError(503, 'Sign-out failed. Please retry.');
@@ -162,8 +168,8 @@ export function createHandler(deps = dependencies) {
       json(res, 404, { message: 'Not found.' });
     } catch (error) {
       // Never log credentials, cookies, request bodies or provider responses.
-      json(res, error instanceof RequestError ? error.status : 503,
-        { message: error instanceof RequestError ? error.message : 'The service is temporarily unavailable. Your draft has not been discarded.' });
+      json(res, error instanceof RequestError || error instanceof YouTubeError ? error.status : 503,
+        { message: error instanceof RequestError || error instanceof YouTubeError ? error.message : 'The service is temporarily unavailable. Your draft has not been discarded.' });
     }
   };
 }

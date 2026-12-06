@@ -25,6 +25,7 @@ test('PostgreSQL migration enforces ownership, concurrency, validation and revok
     insert into auth.sessions values ('${sessionA}', '${a}'), ('${sessionB}', '${b}');
   `);
   await db.exec(await readFile(new URL('../../supabase/migrations/202612050001_momentum.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../supabase/migrations/202612060001_youtube.sql', import.meta.url), 'utf8'));
   async function asUser(owner = a, session = sessionA) {
     await db.exec('reset role');
     await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: owner, session_id: session })]);
@@ -77,14 +78,22 @@ test('PostgreSQL migration enforces ownership, concurrency, validation and revok
       assert.equal((result.rows[0] as {reflection:string[]}).reflection[0].length, 10000);
     });
     await t.test('revoked session immediately loses reads and writes', async () => {
+      await asUser();
+      await db.query("insert into public.youtube_connections(owner_id,slot,channel_id,title,token_cipher) values ($1,'bit-by-bit','synthetic-channel','Synthetic','encrypted-test-payload')",[a]);
+      await asUser(b,sessionB);
+      assert.equal((await db.query('select * from public.youtube_connections')).rows.length,0);
+      assert.equal((await db.query("delete from public.youtube_connections returning slot")).rows.length,0);
+      await assert.rejects(db.query("insert into public.youtube_connections(owner_id,slot,channel_id,title,token_cipher) values ($1,'teliorhythm','test','test','test')",[a]),{code:'42501'});
       await db.exec(`reset role; delete from auth.sessions where id='${sessionA}'`);
       await asUser();
+      assert.equal((await db.query('select * from public.youtube_connections')).rows.length,0);
       assert.equal((await db.query('select * from public.days')).rows.length, 0);
       await assert.rejects(save('2000-03-02'), { code: '42501' });
     });
     await t.test('anonymous callers cannot read or execute writes', async () => {
       await db.exec('reset role; set role anon');
       await assert.rejects(db.query('select * from public.days'), { code: '42501' });
+      await assert.rejects(db.query('select * from public.youtube_connections'), { code: '42501' });
       await assert.rejects(save(), { code: '42501' });
     });
   } finally { await db.close(); }

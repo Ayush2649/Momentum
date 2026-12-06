@@ -22,6 +22,25 @@
     <p role="status">Loading your workspace…</p>
   }
   @if (page === 'overview') {
+    @if (!store.loading() && !store.error()) {
+      <section class="growth-section" aria-labelledby="activity-title">
+        <div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL RHYTHM · {{ year() }}</p>
+          <h2 id="activity-title">See what is taking shape.</h2><p class="muted">A record of showing up, with room for quiet days.</p></div></div>
+        <div class="metric-grid">
+          <article><span>Days with a reflection</span><strong>{{ activity().entries }}</strong><small>From your saved entries</small></article>
+          <article><span>Rest days recorded</span><strong>{{ activity().rest }}</strong><small>Rest and reflection can overlap</small></article>
+          <article><span>Areas reflected on</span><strong>{{ activity().areas }}</strong><small>Personal, creative and professional</small></article>
+          <article><span>Latest reflection</span><strong class="metric-date">{{ activity().latest ? (activity().latest | date:'MMM d') : 'Not yet' }}</strong><small>A sentence is enough to begin</small></article>
+        </div>
+        <article class="growth-card"><div class="section-heading"><div><h3>Your reflection rhythm</h3>
+          <p class="muted">Saved reflection days by month. This measures recording, not personal achievement.</p></div>
+          <button (click)="open(today)">Write today</button></div>
+          @if (activity().entries) { <app-trend-chart label="Saved reflection days by month" unit="Reflection days" kind="bar" [labels]="monthNames" [values]="activity().months"/> }
+          @else { <div class="chart-empty"><span aria-hidden="true">✦</span><h3>Your story starts here.</h3><p>Your first saved reflection will begin this chart. No streaks to protect. No catching up required.</p></div> }
+        </article>
+      </section>
+    }
+    <app-youtube-panel/>
     <section class="year-progress">
       <div>
         <span>{{ today.slice(0, 4) }} · THE BIG PICTURE</span
@@ -261,7 +280,9 @@
       }
     </section>
   }
-  @if (['bit-by-bit', 'teliorhythm', 'growth', 'goals', 'reports'].includes(page)) {
+  @if (page === 'bit-by-bit' || page === 'teliorhythm') { <app-youtube-panel [workspace]="page"/> }
+  @if (page === 'reports') { <app-youtube-panel/> }
+  @if (['growth', 'goals'].includes(page)) {
     <section class="module-empty">
       <span class="eyebrow">TAKING SHAPE</span>
       <h2>A dedicated space, ready for what's next.</h2>
@@ -277,6 +298,9 @@
   }
   @if (page === 'settings') {
  <app-account/>
+    @if (route.snapshot.queryParamMap.get('youtube') === 'failed') {
+      <p class="notice" role="alert">YouTube connection was not completed. Try again, choose the channel you manage and allow both read-only permissions. Your journal is unaffected.</p>
+    }
     <section class="simple-section">
       <h2>Appearance</h2>
       <p>
