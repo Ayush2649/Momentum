@@ -23,7 +23,7 @@ public static class Days
         {
             if (date.Year is < 1900 or > 2200 || input.Reflection is null || input.Reflection.Length != 8 ||
                 input.Reflection.Any(x => x is null || x.Length > 10000) ||
-                input.Module is not ("personal" or "bit-by-bit" or "teliorhythm" or "growth")) return Results.BadRequest();
+                input.Module is not ("personal" or "bit-by-bit" or "teliorhythm" or "teleotales" or "growth")) return Results.BadRequest();
             TimeZoneInfo zone;
             try { zone = TimeZoneInfo.FindSystemTimeZoneById(input.Timezone); }
             catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException or ArgumentException)

@@ -37,7 +37,7 @@ MOTIVATION: use occasional short original lines: “Make room for what matters,�
 
 BRAND: Momentum. Optional tagline: A little, every day. Explore an M shaped from a rising path or connected horizon peaks, paired with a carefully spaced wordmark. It must work at 16px and in monochrome. No detailed mountain landscape inside the logo.
 
-NAVIGATION: Overview, Calendar, Journal, Goals, Bit by Bit, Teliorhythm, Professional Growth, Reports, Settings. Phone bottom navigation: Overview, Calendar, Journal, Goals, More. More exposes all remaining modules. Tablet has an accessible expandable rail. Laptop uses a rich pine sidebar and a deliberate content grid. Future modules must fit.
+NAVIGATION: Overview, Calendar, Journal, Goals, Bit by Bit, Teleorithm, TeleoTales, Professional Growth, Reports, Settings. Phone bottom navigation: Overview, Calendar, Journal, Goals, More. More exposes all remaining modules. Tablet has an accessible expandable rail. Laptop uses a rich pine sidebar and a deliberate content grid. Future modules must fit.
 
 RESPONSIVE CONTRACT: every screen needs separate phone 390×844, tablet 820×1180 and laptop 1440×1024 frames, plus phone dark mode. Adapt composition rather than shrinking a desktop screenshot. Annotate 320px, 768px, 1024px landscape and large-display behavior. No page-level horizontal overflow. Every button, filter, chart, legend, input, row, overlay and empty state must adapt. Wrap long text/actions. Use at least 44px touch targets, 16px input text, safe-area padding and keyboard-safe controls. Support 200% text zoom. Tablet split-view uses the phone layout when narrow.
 
@@ -130,10 +130,10 @@ Design a premium creator workspace with a carefully lit desk/camera/editing-stud
 Header: Bit by Bit, Manual tracking, Add content idea. Pipeline: Idea, Research, Script, Production, Editing, Scheduled, Published. Items show type, next action and optional date. Phone uses compact thumbnail/text rows grouped by status; tablet/laptop can offer List/Board with bounded horizontal scrolling and a list alternative. Include a beautiful no-thumbnail fallback. No invented YouTube metrics or sample content presented as published. Show empty, loading and unavailable analytics.
 ~~~
 
-## 10 — Teliorhythm creative atmosphere
+## 10 — Teleorithm creative atmosphere
 
 ~~~text
-Create Teliorhythm as a sibling of the approved Bit by Bit workspace, sharing exact components and responsive behavior. Its cover uses cinematic ripples of light, sculptural shadows and twilight-blue/forest tones. Abstract rhythm suggests atmosphere without assuming the channel's actual genre.
+Create Teleorithm as a sibling of the approved Bit by Bit workspace, sharing exact components and responsive behavior. Its cover uses cinematic ripples of light, sculptural shadows and twilight-blue/forest tones. Abstract rhythm suggests atmosphere without assuming the channel's actual genre.
 
 Use the same image ratios, typography, pipeline and card hierarchy. The subtle accent and cover supply personality without creating a separate product. Keep Manual tracking visible. Show empty, populated fictional content, missing thumbnails and loading at every device size. No fabricated channel statistics.
 ~~~
@@ -262,3 +262,6 @@ Do not solve this by adding more widgets, more quotes or more colors. Show craft
 6. 20: create/finalize assets; 21: use only when a generated screen needs a stronger art-direction pass.
 
 Send separate readable full-resolution frames (for example 02-overview-phone-light.png), not only tiny montage images. Include tokens and interaction notes. Upcoming module mockups remain design targets; implementation follows approved images incrementally.
+
+## Additional channel: TeleoTales
+Reuse the approved channel workspace components and responsive behavior for TeleoTales. Include the same read-only connection, report periods, graphs, tables, empty/loading/error states and journal controls. Do not invent metrics or assume a channel genre.

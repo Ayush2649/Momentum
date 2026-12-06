@@ -1,3 +1,5 @@
+import { reflectionAreas } from '../shared/channels.ts';
+
 export interface JournalInput {
   rest: boolean;
   module: string;
@@ -24,7 +26,7 @@ export function validDate(value: string): boolean {
 export function validJournal(value: unknown): value is JournalInput {
   if (!value || typeof value !== 'object') return false;
   const day = value as JournalInput;
-  if (typeof day.rest !== 'boolean' || !['personal', 'bit-by-bit', 'teliorhythm', 'growth'].includes(day.module) ||
+  if (typeof day.rest !== 'boolean' || !reflectionAreas.some(area => area.id === day.module) ||
     !Number.isInteger(day.version) || day.version < 0 || day.version >= 2147483647 ||
     !Array.isArray(day.reflection) || day.reflection.length !== 8 ||
     !day.reflection.every(text => typeof text === 'string' && text.length <= 10000) ||

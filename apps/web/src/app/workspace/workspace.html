@@ -92,8 +92,9 @@
           <select [ngModel]="filter()" (ngModelChange)="filter.set($event)">
             <option value="all">All modules</option>
             <option value="personal">Personal</option>
-            <option value="bit-by-bit">Bit by Bit</option>
-            <option value="teliorhythm">Teliorhythm</option>
+            @for (area of reflectionAreas; track area.id) {
+              @if (area.id !== 'personal' && area.id !== 'growth') { <option [value]="area.id">{{ area.label }}</option> }
+            }
             <option value="growth">Professional growth</option>
           </select></label
         ><span class="muted">Rest is part of the rhythm.</span>
@@ -232,21 +233,15 @@
   }
   @if (page === 'overview') {
     <div class="module-grid">
-      @for (channel of ['Bit by Bit', 'Teliorhythm', 'Professional Growth']; track channel) {
+      @for (channel of workspaceCards; track channel.path) {
         <section>
           <p class="eyebrow">
-            {{ channel === 'Professional Growth' ? 'DEVELOPMENT' : 'CREATIVE WORK' }}
+            {{ channel.eyebrow }}
           </p>
-          <h2>{{ channel }}</h2>
+          <h2>{{ channel.label }}</h2>
           <p class="muted">A space for your next chapter.</p>
           <a
-            [routerLink]="
-              channel === 'Bit by Bit'
-                ? '/bit-by-bit'
-                : channel === 'Teliorhythm'
-                  ? '/teliorhythm'
-                  : '/growth'
-            "
+            [routerLink]="'/' + channel.path"
             >Open workspace</a
           >
         </section>
@@ -271,7 +266,7 @@
           <strong>{{ entry.date | date: 'MMM d, yyyy' }}</strong><span>{{
             entry.reflection[0] || entry.reflection[7] || 'Daily reflection'
           }}</span
-          ><small>{{ entry.module }}</small>
+          ><small>{{ areaLabel(entry.module) }}</small>
         </button>
       } @empty {
         <p class="muted">
@@ -280,7 +275,7 @@
       }
     </section>
   }
-  @if (page === 'bit-by-bit' || page === 'teliorhythm') { <app-youtube-panel [workspace]="page"/> }
+  @if (channel) { <app-youtube-panel [workspace]="channel.id"/> }
   @if (page === 'reports') { <app-youtube-panel/> }
   @if (['growth', 'goals'].includes(page)) {
     <section class="module-empty">
@@ -329,15 +324,14 @@
     </header>
     <div class="journal-scroll">
       <div class="journal-context">
-        <span>{{ draft.module === 'personal' ? 'Personal' : draft.module === 'growth' ? 'Professional growth' : draft.module === 'bit-by-bit' ? 'Bit by Bit' : 'Teliorhythm' }}{{ draft.rest ? ' · Rest day' : '' }}</span>
+        <span>{{ areaLabel(draft.module) }}{{ draft.rest ? ' · Rest day' : '' }}</span>
         <button class="text-button" (click)="detailsOpen.set(!detailsOpen())" [attr.aria-expanded]="detailsOpen()" aria-controls="journal-options">Day details</button>
       </div>
       @if (detailsOpen()) {
         <div id="journal-options" class="journal-options">
           <label for="journal-area">Reflection area</label>
           <select id="journal-area" [(ngModel)]="draft.module" (ngModelChange)="markChanged()">
-            <option value="personal">Personal</option><option value="bit-by-bit">Bit by Bit</option>
-            <option value="teliorhythm">Teliorhythm</option><option value="growth">Professional growth</option>
+            @for (area of reflectionAreas; track area.id) { <option [value]="area.id">{{ area.label }}</option> }
           </select>
           <label class="rest-control"><input type="checkbox" [(ngModel)]="draft.rest" (ngModelChange)="markChanged()" /> Planned rest day</label>
           <p class="muted">Rest and reflection can share a day.</p>

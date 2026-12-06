@@ -3,6 +3,7 @@ import { OAuth2Client, CodeChallengeMethod } from 'google-auth-library';
 import { parse, serialize } from 'cookie';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { appendCookie, sessionClient } from './supabase.ts';
+import { channelWorkspaces, isChannelId } from '../shared/channels.ts';
 
 export class YouTubeError extends Error {
   status: number;
@@ -32,7 +33,6 @@ export function reportDates(days: number, now = new Date()) {
   const start = new Date(end); start.setUTCDate(start.getUTCDate() - days + 1);
   return { start: start.toISOString().slice(0,10), end: end.toISOString().slice(0,10) };
 }
-const slots = ['bit-by-bit', 'teliorhythm'];
 const failure = () => new YouTubeError(503, 'YouTube could not be reached. Check your connection or reconnect the channel.');
 type Tokens = { access_token?: string | null; refresh_token?: string | null; expiry_date?: number | null; scope?: string };
 type Pending = { state: string; verifier: string; slot: string; expires: number };
@@ -58,7 +58,7 @@ export async function youtubeRoute(req: IncomingMessage, res: ServerResponse, pa
   }
   if (path === '/api/youtube/connect' && req.method === 'POST') {
     const input = await readBody();
-    if (typeof input.slot !== 'string' || !slots.includes(input.slot)) throw new YouTubeError(400, 'Choose a channel workspace.');
+    if (!isChannelId(input.slot)) throw new YouTubeError(400, 'Choose a channel workspace.');
     const state = randomBytes(32).toString('hex');
     const { codeVerifier, codeChallenge } = await oauth.generateCodeVerifierAsync();
     cookie(seal({ state, verifier: codeVerifier, slot: input.slot, expires: Date.now() + 600000 }, config.key, owner + ':oauth'), 600);
@@ -71,7 +71,7 @@ export async function youtubeRoute(req: IncomingMessage, res: ServerResponse, pa
     try {
       const pending = unseal<Pending>(encrypted ?? '', config.key, owner + ':oauth');
       const state = url.searchParams.get('state') ?? '', code = url.searchParams.get('code');
-      if (pending.expires < Date.now() || !slots.includes(pending.slot) || !/^[a-f0-9]{64}$/.test(state) ||
+      if (pending.expires < Date.now() || !isChannelId(pending.slot) || !/^[a-f0-9]{64}$/.test(state) ||
         !timingSafeEqual(Buffer.from(pending.state), Buffer.from(state)) || !code || code.length > 4096) throw Error();
       const result = await oauth.getToken({ code, codeVerifier: pending.verifier });
       const tokens = result.tokens;
@@ -84,13 +84,14 @@ export async function youtubeRoute(req: IncomingMessage, res: ServerResponse, pa
       const saved = await db.from('youtube_connections').upsert({ owner_id:owner, slot:pending.slot, channel_id:item.id,
         title:item.snippet.title.slice(0,200), token_cipher:seal(tokens, config.key, owner + ':' + pending.slot), connected_at:new Date().toISOString() });
       if (saved.error) throw Error();
-      res.statusCode = 303; res.setHeader('Location', '/' + pending.slot + '?youtube=connected'); res.end(); return;
+      const workspace = channelWorkspaces.find(channel => channel.id === pending.slot)!;
+      res.statusCode = 303; res.setHeader('Location', '/' + workspace.path + '?youtube=connected'); res.end(); return;
     } catch {
       res.statusCode = 303; res.setHeader('Location', '/settings?youtube=failed'); res.end(); return;
     }
   }
-  const match = /^\/api\/youtube\/(bit-by-bit|teliorhythm)(\/disconnect)?$/.exec(path);
-  if (!match) throw new YouTubeError(404, 'Not found.');
+  const match = /^\/api\/youtube\/([^/]+)(\/disconnect)?$/.exec(path);
+  if (!match || !isChannelId(match[1])) throw new YouTubeError(404, 'Not found.');
   const slot = match[1];
   const stored = await db.from('youtube_connections').select('channel_id,title,token_cipher').eq('owner_id', owner).eq('slot', slot).maybeSingle();
   if (stored.error) throw failure();

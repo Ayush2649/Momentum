@@ -26,6 +26,9 @@ test('PostgreSQL migration enforces ownership, concurrency, validation and revok
   `);
   await db.exec(await readFile(new URL('../../supabase/migrations/202612050001_momentum.sql', import.meta.url), 'utf8'));
   await db.exec(await readFile(new URL('../../supabase/migrations/202612060001_youtube.sql', import.meta.url), 'utf8'));
+  await db.query("insert into public.youtube_connections(owner_id,slot,channel_id,title,token_cipher) values ($1,'teliorhythm','synthetic-legacy','Synthetic legacy','unchanged-encrypted-payload')", [a]);
+  await db.exec(await readFile(new URL('../../supabase/migrations/202612060002_teleotales.sql', import.meta.url), 'utf8'));
+  assert.equal((await db.query<{token_cipher:string}>("select token_cipher from public.youtube_connections where slot='teliorhythm'")).rows[0].token_cipher, 'unchanged-encrypted-payload');
   async function asUser(owner = a, session = sessionA) {
     await db.exec('reset role');
     await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: owner, session_id: session })]);
@@ -76,6 +79,20 @@ test('PostgreSQL migration enforces ownership, concurrency, validation and revok
       await assert.rejects(db.query("select * from public.save_day('2000-03-01',false,'personal',null,0,'UTC')"), { code: '22023' });
       const result = await save('2000-03-01', 0, ['x'.repeat(10000), ...blank.slice(1)]);
       assert.equal((result.rows[0] as {reflection:string[]}).reflection[0].length, 10000);
+    });
+    await t.test('TeleoTales journals and connections remain separate from existing channels and other owners', async () => {
+      await asUser();
+      await save('2000-03-03', 0, ['Synthetic tales', ...blank.slice(1)], false, 'UTC', 'teleotales');
+      await save('2000-03-04', 0, ['Synthetic legacy', ...blank.slice(1)], false, 'UTC', 'teliorhythm');
+      await db.query("insert into public.youtube_connections(owner_id,slot,channel_id,title,token_cipher) values ($1,'teleotales','synthetic-tales','Synthetic tales','separate-encrypted-payload')", [a]);
+      const rows = await db.query<{slot:string;token_cipher:string}>("select slot,token_cipher from public.youtube_connections order by slot");
+      assert.deepEqual(rows.rows.map(row => row.slot), ['teleotales', 'teliorhythm']);
+      assert.equal(rows.rows.find(row => row.slot === 'teliorhythm')?.token_cipher, 'unchanged-encrypted-payload');
+      await asUser(b, sessionB);
+      assert.equal((await db.query("select * from public.days where module='teleotales'")).rows.length, 0);
+      assert.equal((await db.query("select * from public.youtube_connections where slot='teleotales'")).rows.length, 0);
+      await assert.rejects(db.query("insert into public.youtube_connections(owner_id,slot,channel_id,title,token_cipher) values ($1,'teleotales','test','test','test')", [a]), {code:'42501'});
+      await asUser();
     });
     await t.test('revoked session immediately loses reads and writes', async () => {
       await asUser();

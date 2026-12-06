@@ -1,6 +1,7 @@
 import { Auth } from './core/auth';
 import { Component, signal, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { channelWorkspaces } from '../../../../shared/channels';
 import {
   LucideAngularModule,
   PanelLeft,
@@ -30,15 +31,14 @@ export class App {
   nav = [
     { path: 'overview', label: 'Overview', icon: LayoutDashboard },
     { path: 'calendar', label: 'Calendar', icon: CalendarDays },
-    { path: 'bit-by-bit', label: 'Bit by Bit', icon: Youtube },
-    { path: 'teliorhythm', label: 'Teliorhythm', icon: Youtube },
+    ...channelWorkspaces.map(channel => ({ path: channel.path, label: channel.label, icon: Youtube })),
     { path: 'growth', label: 'Professional Growth', icon: BriefcaseBusiness },
     { path: 'goals', label: 'Goals', icon: Target },
     { path: 'journal', label: 'Journal', icon: BookOpen },
     { path: 'reports', label: 'Reports', icon: ChartNoAxesCombined },
     { path: 'settings', label: 'Settings', icon: Settings },
   ];
-  mobileNav = [this.nav[0], this.nav[1], this.nav[6], this.nav[5]];
+  mobileNav = ['overview', 'calendar', 'journal', 'goals'].flatMap(path => this.nav.filter(item => item.path === path));
   toggleMenu() {
     this.mobileOpen.update((v) => !v);
     if (this.mobileOpen())

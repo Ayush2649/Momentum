@@ -1,7 +1,9 @@
+import type { ReflectionArea } from '../../../../../shared/channels';
+
 export interface DayRecord {
   date: string;
   rest: boolean;
-  module: string;
+  module: ReflectionArea;
   reflection: string[];
   version: number;
 }

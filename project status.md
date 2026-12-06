@@ -13,7 +13,7 @@ This is the current project handoff: what exists, what is deployed, why decision
 - **Working branch:** `main`. Implementation work is committed and pushed; documentation updates may trigger another Vercel build.
 - **Product stage:** deployed foundation and partial feature set, **not the complete PRD/MVP**.
 - **Working core:** authentication screens/API, owner-scoped saved journals, annual/monthly calendar, themes, responsive navigation, and saved-activity dashboard graphs.
-- **YouTube:** server configuration is deployed, owner completed Bit by Bit consent, and the live page shows the returned channel name plus real reports/charts for 28-day and 365-day ranges. **Teliorhythm consent and comparison with YouTube Studio remain pending.**
+- **YouTube:** server configuration is deployed, owner completed Bit by Bit consent, and the live page shows the returned channel name plus real reports/charts for 28-day and 365-day ranges. **Teleorithm consent and comparison with YouTube Studio remain pending.**
 - **Highest operational gaps:** Google connection completion, real hosted end-to-end account/channel verification, physical iPhone/iPad keyboard verification, and cloud backup restoration.
 - **Most recent user priority:** resume YouTube cloud configuration after completing this comprehensive handoff.
 
@@ -23,7 +23,7 @@ Status meanings: **Implemented** means code exists; **Deployed** means it was ob
 
 Momentum is a premium private personal operating system for translating goals into sustainable daily action and understanding progress. It brings together reflection, planning, creative work and professional growth. The original planning horizon was 2027, but the application must work beyond that year without code changes.
 
-Primary modules: dashboard, interactive calendar, journaling, Bit by Bit, Teliorhythm, professional growth, goals/milestones, and analytics/reporting. Future fitness/wellbeing modules must fit without rebuilding the platform.
+Primary modules: dashboard, interactive calendar, journaling, Bit by Bit, Teleorithm, TeleoTales, professional growth, goals/milestones, and analytics/reporting. Future fitness/wellbeing modules must fit without rebuilding the platform.
 
 Non-negotiable principles:
 
@@ -103,7 +103,7 @@ New modules should become separate feature components/routes as they grow. The w
 
 - One entry per owner/date. Main freewriting surface plus seven optional expandable prompts.
 - Eight persisted reflection slots retained; slot zero, formerly the planning prompt, is now shown as freewriting. Historical text was not moved or discarded.
-- One module tag attributes the whole day: personal, Bit by Bit, Teliorhythm or professional growth.
+- One module tag attributes the whole day: personal, Bit by Bit, Teleorithm or professional growth.
 - Explicit Save with unsaved/saving/saved/failure states. Only server acknowledgement counts as Saved.
 - Version-based concurrency: competing stale edits return a conflict instead of overwriting newer data.
 - Unsaved-close/navigation warning; network failures retain the in-memory draft. Browser/tab closure can still lose an unsaved draft.
@@ -127,15 +127,15 @@ New modules should become separate feature components/routes as they grow. The w
 - Saved-activity metrics: reflection days, rest days, reflected-on areas and latest reflection.
 - Monthly reflection chart describes recording activity, not personal achievement. Future months are not invented zeroes.
 - Chart.js tooltips, responsive canvas containers, light/dark theme updates and accessible data tables. Chart animation is disabled.
-- YouTube panel appears on home, both channel pages and reports; explicit loading, setup, error and empty-report states.
+- YouTube panel appears on home, all three channel pages and reports; explicit loading, setup, error and empty-report states.
 - **Still placeholders:** actual tasks/priorities, due milestones, goal completion, learning accomplishments and next content items. No real goals/tasks exist merely because their navigation/cards exist.
 - **Not yet connected:** private channel graphs require completion of Google/Vercel setup below.
 
-### Bit by Bit and Teliorhythm — analytics implementation, pipeline planned
+### Bit by Bit and Teleorithm — analytics implementation, pipeline planned
 
-- Two named channel workspaces and separate Google connections are supported. Google returns the actual connected channel name/ID; navigation labels are not seeded production metrics.
+- Three named channel workspaces and separate Google connections are supported. Google returns the actual connected channel name/ID; navigation labels are not seeded production metrics.
 - Read-only Google authorization, per-owner connection storage, channel reporting and disconnect are implemented.
-- Bit by Bit is connected on the live app after owner consent. Returned channel name matches the intended workspace, and real views/watch-hours/subscriber reports and charts loaded for 28-day and 365-day periods. Private values are deliberately excluded from this public repository. Teliorhythm is not connected yet; its own Google account chooser is prepared.
+- Bit by Bit is connected on the live app after owner consent. Returned channel name matches the intended workspace, and real views/watch-hours/subscriber reports and charts loaded for 28-day and 365-day periods. Private values are deliberately excluded from this public repository. Teleorithm is not connected yet; its own Google account chooser is prepared.
 - Periods: 28, 90 and 365 days. Metrics: daily views, estimated watch hours, net subscribers and rounded/hidden public subscriber count.
 - Missing report dates remain gaps. Empty reports say Not reported. Summaries cover returned rows, with timestamps and processing-delay notes.
 - Reports use bounded warm-server memory caching for up to five minutes per owner/channel/period; session/ownership checks still run first. No background polling.
@@ -160,7 +160,7 @@ New modules should become separate feature components/routes as they grow. The w
 | `/overview` | Dashboard, recorded-activity graph, YouTube panel, calendar and recent reflections |
 | `/calendar` | Annual/monthly activity calendar and day editing |
 | `/journal` | Recent saved entries and day editor |
-| `/bit-by-bit`, `/teliorhythm` | Corresponding YouTube connection/report panel |
+| `/bit-by-bit`, `/teleorithm`, `/teleotales` | Corresponding YouTube connection/report panel; `/teliorhythm` redirects to `/teleorithm` |
 | `/growth`, `/goals` | Planned-module placeholders and journal action |
 | `/reports` | YouTube report panel; broader personal reporting remains incomplete |
 | `/settings` | Account/security controls, appearance/privacy guidance and OAuth failure guidance |
@@ -205,7 +205,7 @@ Do not rerun an initial migration blindly. Confirm target/schema and recovery pl
 | --- | --- |
 | GitHub | `Ayush2649/Momentum`, main branch, public source repository |
 | Vercel | `momentum-ayush`, Hobby at creation; canonical domain above; repository-root build, Other preset. Package requests Node 24; latest project metadata reports 26.x, so reconcile the project default separately |
-| Supabase | Momentum project, South Asia/Mumbai, Free at creation; healthy when checked; both SQL migrations applied |
+| Supabase | Momentum project, South Asia/Mumbai, Free at creation; healthy when checked; three SQL migrations applied, including the TeleoTales expansion |
 | Google Cloud | Momentum project `sunny-dialect-516905-g7`; created without activating a free trial |
 | Google APIs | YouTube Data API v3 and YouTube Analytics API confirmed enabled |
 | Google consent app | Momentum; two read-only YouTube scopes; owner-approved support/developer contacts saved |
@@ -219,7 +219,7 @@ Production base settings already configured: `APP_ORIGIN`, `SUPABASE_URL`, `SUPA
 
 YouTube server settings **saved and deployed**: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_TOKEN_KEY`, all marked Secret and Production-only. The owner explicitly approved sending these specific values to Vercel. The last is a privately generated 32-byte random key represented by 64 hex characters. Values were piped to the official CLI through standard input, kept out of chat/Git/logs, and not placed in Angular files. A Windows-DPAPI-encrypted local key recovery copy exists at ignored `.local/youtube-token-key.dpapi`; this is not portable off-device disaster recovery.
 
-Production redeploy completed successfully at `dpl_8nUb5v3nffw38NBsdWJxANdTo9JY`, aliased to the canonical domain. Health returned 200 and anonymous YouTube access returned 401 with private/no-store. Owner subsequently completed Bit by Bit consent; its callback returned successfully and the authenticated page loaded the returned channel name and real report/chart data. Teliorhythm and access-token refresh after expiry remain unverified.
+Production redeploy completed successfully at `dpl_8nUb5v3nffw38NBsdWJxANdTo9JY`, aliased to the canonical domain. Health returned 200 and anonymous YouTube access returned 401 with private/no-store. Owner subsequently completed Bit by Bit consent; its callback returned successfully and the authenticated page loaded the returned channel name and real report/chart data. Teleorithm and access-token refresh after expiry remain unverified.
 
 Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Preview/local environments need separate approved exact configuration; arbitrary origins are deliberately rejected.
 
@@ -228,9 +228,9 @@ Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Previ
 1. **Google test-user setup completed:** Audience confirms two owner-approved test users. The first connection attempt selected an account different from the initial allowed account and returned access_denied. After explicit owner approval, the missing account was added; a fresh retry passed the test-user gate and reached the Google testing-app warning. Other managing accounts would need separate approval and addition.
 2. **Vercel setup completed:** login, project link, all three Production secrets and production redeploy verified. Do not regenerate the encryption key or duplicate the OAuth client.
 3. **Bit by Bit connection completed:** owner reviewed the Google testing warning and consent. The callback succeeded, returned channel name matches Bit by Bit, and live reports/charts loaded for 28-day and 365-day periods. Compare the same reporting dates with YouTube Studio before certifying accuracy.
-4. Complete the prepared Teliorhythm Google account chooser and verify its returned channel identity independently. Choose its managing account/channel rather than assuming it uses the same one as Bit by Bit. A different account outside the two approved users must be added first with owner approval. OAuth state expires after ten minutes; restart from its Connect with Google action if needed.
+4. Complete the prepared Teleorithm Google account chooser and verify its returned channel identity independently. Choose its managing account/channel rather than assuming it uses the same one as Bit by Bit. A different account outside the two approved users must be added first with owner approval. OAuth state expires after ten minutes; restart from its Connect with Google action if needed.
 5. Arrange a separately protected portable backup of the encryption key; the local DPAPI copy alone does not cover loss of the Windows account/device.
-6. Verify channel name/ID and compare report dates/values with YouTube Studio. Verify both channels, access-token refresh, declined/revoked consent, quota/outage handling and disconnect/reconnect.
+6. Verify channel name/ID and compare report dates/values with YouTube Studio. Verify all three channels, access-token refresh, declined/revoked consent, quota/outage handling and disconnect/reconnect.
 7. Verify hosted cross-account isolation and backup/key recovery. Keep setup marked partial until these checks pass.
 
 The channel handles have not been supplied. OAuth can discover the authorized channel; the app must never guess channel identity from its navigation label.
@@ -302,7 +302,7 @@ The channel handles have not been supplied. OAuth can discover the authorized ch
 - Full owner-signed-in cross-device save/reopen and race/failure coverage after every recent UI change.
 - Every component/button/browser/assistive technology. Some automation calls timed out.
 - Physical iOS/iPadOS keyboard, notification interruptions, zoom, rotation and long-entry caret behavior.
-- Teliorhythm consent/reports, independent Studio comparison for either channel, refresh after access-token expiry, revocation and quota failures. First Bit by Bit consent and live report retrieval succeeded.
+- Teleorithm consent/reports, independent Studio comparison for either channel, refresh after access-token expiry, revocation and quota failures. First Bit by Bit consent and live report retrieval succeeded.
 - Hosted backup restoration, portable off-device recovery and token-key recovery.
 - A comprehensive independent security audit or complete accessibility audit.
 
@@ -331,7 +331,7 @@ These corrections do not erase the remaining device/operational verification req
 
 ## 12. Next development priorities
 
-1. Complete Teliorhythm consent and reconcile both channel reports with Studio; Bit by Bit consent and first real report retrieval now work. Then verify refresh, revocation and quota failures.
+1. Complete Teleorithm consent and reconcile all three channel reports with Studio; Bit by Bit consent and first real report retrieval now work. Then verify refresh, revocation and quota failures.
 2. Verify/revise the daily phone experience on physical iPhone and iPad, especially keyboard/caret/save behavior and app interruptions.
 3. Establish and rehearse cloud backup/key restoration before relying on irreplaceable records.
 4. Complete hosted account lifecycle and cross-account/cross-device tests; address tooling/accessibility findings.
@@ -377,3 +377,8 @@ Read PRD, architecture and progress before code changes; run relevant required c
 ## 15. Updating this handoff
 
 After each meaningful milestone, update feature status, decisions/reasons, deployment evidence, test scope and exact remaining steps. Mark superseded decisions explicitly. Keep secrets and private content out. Never turn “implemented,” “a build passed” or “a screenshot looked correct” into a claim that live credentials, recovery or every physical-device interaction has been verified.
+
+## 16. Channel expansion - 6 December 2026
+Owner corrected Teleorithm spelling and requested TeleoTales with the same features. A typed registry now drives channel navigation, selectors, API validation, journal areas and cards. Teleorithm preserves storage ID teliorhythm for existing encrypted connections/history; canonical /teleorithm accepts old /teliorhythm links through a redirect. TeleoTales has independent teleotales slot/page, with the same read-only connect/disconnect, 28/90/365-day reports, graphs and tables. No credentials rotated or metrics fabricated.
+
+Migration 202612060002_teleotales.sql passed embedded Postgres tests and was successfully applied to hosted Supabase. Existing rows, owner policies and function grants are preserved. Frontend build/CSS guard, four frontend/calendar tests, 32 API/security checks, .NET build and 53 isolated legacy API/recovery checks passed. Type checks and compiled API import passed. Hosted deployment verification is in progress.

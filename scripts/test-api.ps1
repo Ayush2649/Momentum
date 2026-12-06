@@ -121,6 +121,12 @@ try {
     if (($limit.Content | ConvertFrom-Json).reflection[0].Length -ne 10000) { throw 'Maximum-length text was truncated' }; $script:checks++
     $edge.version=1; $edge.reflection[0]='Updated synthetic note'
     Check (Request $a '/days/2000-03-01' PUT $edge) 200 'Update current version'
+    $channelEntry=@{rest=$false;module='teleotales';reflection=@('Synthetic channel entry','','','','','','','');version=0;timezone='UTC'}
+    $channelResponse=Request $a '/days/2000-03-03' PUT $channelEntry
+    Check $channelResponse 200 'TeleoTales reflection accepted'
+    if (($channelResponse.Content | ConvertFrom-Json).module -ne 'teleotales') { throw 'TeleoTales area changed' }; $script:checks++
+    $channelEntry.module='teliorhythm'
+    Check (Request $a '/days/2000-03-04' PUT $channelEntry) 200 'Teleorithm historical storage identity accepted'
     $read=Request $a '/days/2000'
     if (($read.Headers['Cache-Control'] -join ',') -notmatch 'no-store') { throw 'Private response must not be cached' }; $script:checks++
     Check (Request $a '/auth/revoke-sessions' POST) 204 'Revoke sessions'

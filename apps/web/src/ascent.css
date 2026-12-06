@@ -111,10 +111,13 @@ button { font-weight: 600; transition: background-color 160ms, border-color 160m
 a { font-weight: 600; }
 .eyebrow, .nav-caption { font-size: 11px; font-weight: 700; letter-spacing: .15em; }
 .desktop-sidebar {
+  height: 100dvh;
   background: #12382f; color: #f5f2eb; border-right: 0;
   --text: #f5f2eb; --muted: #becfc6; --line: #36564a;
   --soft: #1e4d41; --active: #285345; --accent: #e4cf9e; --bg: #12382f;
 }
+.desktop-sidebar > nav { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.desktop-sidebar > .brand, .desktop-sidebar > .sidebar-bottom { flex-shrink: 0; }
 .desktop-sidebar .brand { color: #f5f2eb; }
 .desktop-sidebar .brand strong { letter-spacing: .02em; font-size: 20px; }
 .desktop-sidebar .brand img { background: #1e4d41; border: 1px solid #c6a66a55; border-radius: 12px; }
@@ -164,7 +167,7 @@ a { font-weight: 600; }
 .month-day.today { outline-color: var(--accent); }
 .month-day.has-activity { background: var(--active); color: var(--accent); }
 .simple-section { margin-top: 24px; }
-.module-grid { margin: 28px 0; gap: 20px; }
+.module-grid { margin: 28px 0; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .module-grid > section { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--elevation); position: relative; overflow: hidden; }
 .module-grid > section::before { content: ''; display: block; height: 5px; width: 40px; border-radius: 4px; background: var(--brass); margin-bottom: 24px; }
 .module-grid > section:nth-child(2)::before { background: var(--accent); }
@@ -178,7 +181,8 @@ a { font-weight: 600; }
   border-radius: 20px 20px 0 0; padding-top: 24px;
 }
 .page[data-page='bit-by-bit'] .page-heading,
-.page[data-page='teliorhythm'] .page-heading,
+.page[data-page='teleorithm'] .page-heading,
+.page[data-page='teleotales'] .page-heading,
 .page[data-page='growth'] .page-heading,
 .page[data-page='goals'] .page-heading {
   padding: 28px; border-radius: 20px;
@@ -186,7 +190,8 @@ a { font-weight: 600; }
   color: #f5f2eb;
 }
 .page[data-page='bit-by-bit'] .page-heading p,
-.page[data-page='teliorhythm'] .page-heading p,
+.page[data-page='teleorithm'] .page-heading p,
+.page[data-page='teleotales'] .page-heading p,
 .page[data-page='growth'] .page-heading p,
 .page[data-page='goals'] .page-heading p { color: #e1e9e3; }
 .journal-row { padding: 18px 12px; border-radius: 12px; }

@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { Store } from '../core/store';
 import { DayRecord, yearDates, localDate, hasEntry } from '../core/models';
+import { channelWorkspaces, reflectionAreas, reflectionAreaLabel } from '../../../../../shared/channels';
 @Component({
   selector: 'app-workspace',
   imports: [FormsModule, RouterLink, DatePipe, Account, AutoGrow, TrendChart, YoutubePanel],
@@ -19,6 +20,13 @@ export class Workspace implements OnDestroy {
   store = inject(Store);
   route = inject(ActivatedRoute);
   page = this.route.snapshot.url[0]?.path ?? 'overview';
+  channel = channelWorkspaces.find(channel => channel.path === this.page);
+  reflectionAreas = reflectionAreas;
+  areaLabel = reflectionAreaLabel;
+  workspaceCards = [
+    ...channelWorkspaces.map(channel => ({ ...channel, eyebrow: 'CREATIVE WORK' })),
+    { path: 'growth', label: 'Professional Growth', eyebrow: 'DEVELOPMENT' },
+  ];
   today = localDate();
   year = signal(new Date().getFullYear());
   annualOpen = signal(matchMedia('(min-width: 1200px) and (pointer: fine)').matches);
@@ -112,8 +120,7 @@ export class Workspace implements OnDestroy {
     overview: 'A little progress, every day.',
     calendar: 'Your year, at a glance.',
     journal: 'Make space to reflect.',
-    'bit-by-bit': 'Bit by Bit',
-    teliorhythm: 'Teliorhythm',
+    ...Object.fromEntries(channelWorkspaces.map(channel => [channel.path, channel.label])),
     growth: 'Professional growth',
     goals: 'Goals & milestones',
     reports: 'A clearer perspective.',

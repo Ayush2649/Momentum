@@ -10,6 +10,8 @@ Momentum is a private personal operating system for translating long-term intent
 
 This document establishes the proposed product contract and architecture boundaries. It authorizes no application implementation. Requirements and architectural decisions must be reviewed before implementation begins.
 
+Channel scope amendment, 6 December 2026: the owner corrected Teleorithm spelling and added TeleoTales with the same read-only connection, reporting, journal attribution and workspace capabilities. Preserve existing identifiers and connections.
+
 ## 1 Product vision and outcomes
 
 Help the owner answer four questions quickly: What matters now? What should I do next? What have I learned? How am I progressing?
@@ -20,7 +22,7 @@ The product should reduce the effort of daily planning and reflection, make crea
 
 - The MVP serves one private account owner with several areas of responsibility. Collaboration, public profiles, and organization accounts are outside MVP scope.
 - The primary interaction is a brief daily visit from desktop or mobile, with a longer weekly review.
-- Bit by Bit and Teliorhythm are separate channel workspaces using the same channel-management capabilities. They are user-created records, not hardcoded production entities.
+- Bit by Bit, Teleorithm and TeleoTales are separate channel workspaces using the same channel-management capabilities. They are user-created records, not hardcoded production entities.
 - The owner controls their information. Employer-confidential information is excluded; professional records contain personal learning, public work, and sanitized accomplishments only.
 - The initial timezone defaults to the device timezone and remains editable. Calendar dates follow the configured timezone.
 - MVP is online-first. Installability and a useful offline notice are included; offline personal-data editing is deferred.
@@ -122,7 +124,7 @@ On small screens, the annual calendar supports an explicitly labeled horizontal 
 
 ### 4.5 Channel workspaces
 
-- CHAN-01: Create, rename, archive, and switch between independent channel workspaces. Bit by Bit and Teliorhythm can be created during setup.
+- CHAN-01: Create, rename, archive, and switch between independent channel workspaces. Bit by Bit, Teleorithm and TeleoTales can be created during setup.
 - CHAN-02: Every content item belongs to exactly one channel and has a title and pipeline status. Optional fields include concept, audience, format, script notes, checklist, target publication date, actual publication date, public URL, and related goal.
 - CHAN-03: Default stages are Idea, Research, Script, Recording, Editing, Scheduled, Published, and Archived. Moves may skip or reverse stages; a keyboard-accessible status control accompanies any drag-and-drop board.
 - CHAN-04: Planned publication dates can change without penalty. Published state requires an actual publication date; a URL is optional. Future actual publication dates are invalid.
@@ -303,7 +305,7 @@ The following scenarios are release gates in addition to the individual requirem
 | AC-05 | Given rest with no activity, the calendar shows rest; given rest with activity, it shows both; neither produces failure messaging |
 | AC-06 | Given a range containing only rest days, planned-day coverage is unavailable with an explanation and no divide-by-zero error |
 | AC-07 | Given a milestone-based goal with three of four milestones complete, progress is 75%; an explicit completion action remains necessary |
-| AC-08 | Given an item in Bit by Bit, filtering Teliorhythm does not display it; publishing once contributes exactly once to the correct channel/date |
+| AC-08 | Given an item in Bit by Bit, filtering Teleorithm does not display it; publishing once contributes exactly once to the correct channel/date |
 | AC-09 | Given a learning record without duration, it appears in history and does not manufacture a zero-minute measurement |
 | AC-10 | Given a journal edit, completion reversal, or deletion, calendar and report aggregates reflect the current records after refresh |
 | AC-11 | Given a timezone change, existing journal dates remain unchanged and newly recorded events use the new timezone |

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Auth } from '../core/auth';
 import { TrendChart } from './trend-chart';
+import { channelWorkspaces, type ChannelId } from '../../../../../shared/channels';
 
 interface Connection { slot:string;channel_id:string;title:string;connected_at:string }
 interface Report { title:string;fetchedAt:string;range:{start:string;end:string};totals:{views:string|null;subscribers:string|null;uploads:string|null};
@@ -41,7 +42,7 @@ interface Report { title:string;fetchedAt:string;range:{start:string;end:string}
           <p class="chart-note">Requested {{ data.range.start }}–{{ data.range.end }}. Updated {{ data.fetchedAt | date:'medium' }}. Reports refresh at most once every five minutes on a warm server. YouTube reporting can lag; missing dates are not filled with zero. Totals cover returned rows. Public subscribers are rounded by YouTube.</p>
         }
       } @else if (!busy()) {
-        <div class="integration-setup"><h3>Connect {{ active() === 'bit-by-bit' ? 'Bit by Bit' : 'Teliorhythm' }}</h3>
+        <div class="integration-setup"><h3>Connect {{ activeLabel() }}</h3>
           <p>Choose the Google account and YouTube channel you manage. Momentum requests read-only channel and analytics access.</p>
           <button class="primary" (click)="connect()">Connect with Google</button>
           <p class="muted">You can disconnect at any time. No uploading, deleting or editing videos.</p></div>
@@ -51,8 +52,9 @@ interface Report { title:string;fetchedAt:string;range:{start:string;end:string}
 export class YoutubePanel {
   workspace = input('');
   private auth = inject(Auth);
-  slots = [{id:'bit-by-bit',label:'Bit by Bit'},{id:'teliorhythm',label:'Teliorhythm'}];
-  active = signal('bit-by-bit'); range = signal(28); configured = signal(false);
+  slots = channelWorkspaces;
+  active = signal<ChannelId>('bit-by-bit'); range = signal(28); configured = signal(false);
+  activeLabel = computed(() => this.slots.find(slot => slot.id === this.active())?.label ?? 'channel');
   connections = signal<Connection[]>([]); report = signal<Report|null>(null);
   busy = signal(false); message = signal(''); private requestSequence = 0;
   connection = computed(()=>this.connections().find(c=>c.slot===this.active()));
@@ -66,8 +68,8 @@ export class YoutubePanel {
   subscribers = computed(()=>this.labels().map(day=>{const row=this.report()?.rows.find(row=>row.day===day);return row?row.subscribersGained-row.subscribersLost:null;}));
   totals = computed(()=> (this.report()?.rows ?? []).reduce((total,row)=>({views:total.views+row.views,
     hours:total.hours+row.estimatedMinutesWatched/60,net:total.net+row.subscribersGained-row.subscribersLost}),{views:0,hours:0,net:0}));
-  ngOnInit() { if(this.workspace()) this.active.set(this.workspace()); void this.load(); }
-  async select(slot:string) { if(this.busy()) return; this.active.set(slot); await this.load(); }
+  ngOnInit() { const slot = this.slots.find(slot => slot.id === this.workspace()); if(slot) this.active.set(slot.id); void this.load(); }
+  async select(slot:ChannelId) { if(this.busy()) return; this.active.set(slot); await this.load(); }
   async changeRange(days:number) { this.range.set(days); await this.load(); }
   async load() {
     const sequence = ++this.requestSequence;
