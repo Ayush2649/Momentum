@@ -1,6 +1,8 @@
 # Momentum
 A quiet personal workspace for reflection, planning and meaningful progress.
 
+**Current project handoff: [project status.md](project%20status.md)** — feature inventory, decisions and reasons, deployment state, verification limits and remaining setup.
+
 ## Current milestone
 Angular 21 UI with a TypeScript API on Vercel and Supabase Auth/PostgreSQL for hosting. Dashboard, calendar, themes and explicitly saved reflection are functional. This is not the complete MVP.
 
