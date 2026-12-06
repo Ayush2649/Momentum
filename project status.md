@@ -13,7 +13,7 @@ This is the current project handoff: what exists, what is deployed, why decision
 - **Working branch:** `main`. Implementation work is committed and pushed; documentation updates may trigger another Vercel build.
 - **Product stage:** deployed foundation and partial feature set, **not the complete PRD/MVP**.
 - **Working core:** authentication screens/API, owner-scoped saved journals, annual/monthly calendar, themes, responsive navigation, and saved-activity dashboard graphs.
-- **YouTube:** server cloud configuration is complete and deployed; authenticated channel page shows Connect with Google, and the OAuth account chooser opens with the intended callback and two read-only scopes. **Owner consent and real reports remain unverified.**
+- **YouTube:** server configuration is deployed, owner completed Bit by Bit consent, and the live page shows the returned channel name plus real reports/charts for 28-day and 365-day ranges. **Teliorhythm consent and comparison with YouTube Studio remain pending.**
 - **Highest operational gaps:** Google connection completion, real hosted end-to-end account/channel verification, physical iPhone/iPad keyboard verification, and cloud backup restoration.
 - **Most recent user priority:** resume YouTube cloud configuration after completing this comprehensive handoff.
 
@@ -135,6 +135,7 @@ New modules should become separate feature components/routes as they grow. The w
 
 - Two named channel workspaces and separate Google connections are supported. Google returns the actual connected channel name/ID; navigation labels are not seeded production metrics.
 - Read-only Google authorization, per-owner connection storage, channel reporting and disconnect are implemented.
+- Bit by Bit is connected on the live app after owner consent. Returned channel name matches the intended workspace, and real views/watch-hours/subscriber reports and charts loaded for 28-day and 365-day periods. Private values are deliberately excluded from this public repository. Teliorhythm is not connected yet; its own Google account chooser is prepared.
 - Periods: 28, 90 and 365 days. Metrics: daily views, estimated watch hours, net subscribers and rounded/hidden public subscriber count.
 - Missing report dates remain gaps. Empty reports say Not reported. Summaries cover returned rows, with timestamps and processing-delay notes.
 - Reports use bounded warm-server memory caching for up to five minutes per owner/channel/period; session/ownership checks still run first. No background polling.
@@ -218,7 +219,7 @@ Production base settings already configured: `APP_ORIGIN`, `SUPABASE_URL`, `SUPA
 
 YouTube server settings **saved and deployed**: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_TOKEN_KEY`, all marked Secret and Production-only. The owner explicitly approved sending these specific values to Vercel. The last is a privately generated 32-byte random key represented by 64 hex characters. Values were piped to the official CLI through standard input, kept out of chat/Git/logs, and not placed in Angular files. A Windows-DPAPI-encrypted local key recovery copy exists at ignored `.local/youtube-token-key.dpapi`; this is not portable off-device disaster recovery.
 
-Production redeploy completed successfully at `dpl_8nUb5v3nffw38NBsdWJxANdTo9JY`, aliased to the canonical domain. Health returned 200, anonymous YouTube access returned 401 with private/no-store, and the authenticated Bit by Bit screen displayed Connect with Google. Starting connection reached Google's real account chooser; no Google grant or channel report is certified yet.
+Production redeploy completed successfully at `dpl_8nUb5v3nffw38NBsdWJxANdTo9JY`, aliased to the canonical domain. Health returned 200 and anonymous YouTube access returned 401 with private/no-store. Owner subsequently completed Bit by Bit consent; its callback returned successfully and the authenticated page loaded the returned channel name and real report/chart data. Teliorhythm and access-token refresh after expiry remain unverified.
 
 Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Preview/local environments need separate approved exact configuration; arbitrary origins are deliberately rejected.
 
@@ -226,8 +227,8 @@ Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Previ
 
 1. **Google test-user setup completed:** Audience confirms two owner-approved test users. The first connection attempt selected an account different from the initial allowed account and returned access_denied. After explicit owner approval, the missing account was added; a fresh retry passed the test-user gate and reached the Google testing-app warning. Other managing accounts would need separate approval and addition.
 2. **Vercel setup completed:** login, project link, all three Production secrets and production redeploy verified. Do not regenerate the encryption key or duplicate the OAuth client.
-3. The corrected Bit by Bit flow reached the Google "hasn't verified this app" testing warning. Let the owner review the warning and two read-only scopes, select the intended channel/Brand Account, and complete consent. OAuth state expires after ten minutes; if needed, restart from the channel page's Connect with Google action.
-4. Repeat the connection from Teliorhythm and verify its returned channel identity independently. If it uses another Google account, that managing account must be added as a test user first with owner approval.
+3. **Bit by Bit connection completed:** owner reviewed the Google testing warning and consent. The callback succeeded, returned channel name matches Bit by Bit, and live reports/charts loaded for 28-day and 365-day periods. Compare the same reporting dates with YouTube Studio before certifying accuracy.
+4. Complete the prepared Teliorhythm Google account chooser and verify its returned channel identity independently. Choose its managing account/channel rather than assuming it uses the same one as Bit by Bit. A different account outside the two approved users must be added first with owner approval. OAuth state expires after ten minutes; restart from its Connect with Google action if needed.
 5. Arrange a separately protected portable backup of the encryption key; the local DPAPI copy alone does not cover loss of the Windows account/device.
 6. Verify channel name/ID and compare report dates/values with YouTube Studio. Verify both channels, access-token refresh, declined/revoked consent, quota/outage handling and disconnect/reconnect.
 7. Verify hosted cross-account isolation and backup/key recovery. Keep setup marked partial until these checks pass.
@@ -293,6 +294,7 @@ The channel handles have not been supplied. OAuth can discover the authorized ch
 - Synthetic UI previews inspected dashboard metrics/chart/table and channel graphs, including a missing-date gap, phone layout near 393px, and tablet/light/desktop layouts. Synthetic data stayed in ignored local fixtures and was not deployed as production data.
 - Live smoke checks: app and health 200, Supabase mode, secure CSRF cookie attributes, anonymous journal/account/YouTube reads denied, foreign-origin mutation denied and malformed signup rejected.
 - After YouTube credential deployment: official Vercel redeploy Ready; canonical health 200; anonymous YouTube 401 with private/no-store; real authenticated channel screen shows Connect with Google and launches the correct Google OAuth chooser. Existing application test suites were not rerun for this configuration/documentation-only step.
+- After owner consent: live Bit by Bit callback succeeded and channel title plus real report totals/charts loaded for 28-day and 365-day ranges. This verifies the first Google round trip and report retrieval, not independent Studio reconciliation or token refresh after expiry. An attempted chart-data-table interaction failed in automation, so current live table interaction was not verified. No application code changed or suites rerun.
 
 ### Explicitly not proven
 
@@ -300,7 +302,7 @@ The channel handles have not been supplied. OAuth can discover the authorized ch
 - Full owner-signed-in cross-device save/reopen and race/failure coverage after every recent UI change.
 - Every component/button/browser/assistive technology. Some automation calls timed out.
 - Physical iOS/iPadOS keyboard, notification interruptions, zoom, rotation and long-entry caret behavior.
-- Live Google consent, channel ownership selection, real reports, refresh after expiry, revocation and quota failures.
+- Teliorhythm consent/reports, independent Studio comparison for either channel, refresh after access-token expiry, revocation and quota failures. First Bit by Bit consent and live report retrieval succeeded.
 - Hosted backup restoration, portable off-device recovery and token-key recovery.
 - A comprehensive independent security audit or complete accessibility audit.
 
@@ -329,7 +331,7 @@ These corrections do not erase the remaining device/operational verification req
 
 ## 12. Next development priorities
 
-1. Complete real channel consent for both workspaces and validate actual channel metrics; Google test user and Vercel server settings are now configured.
+1. Complete Teliorhythm consent and reconcile both channel reports with Studio; Bit by Bit consent and first real report retrieval now work. Then verify refresh, revocation and quota failures.
 2. Verify/revise the daily phone experience on physical iPhone and iPad, especially keyboard/caret/save behavior and app interruptions.
 3. Establish and rehearse cloud backup/key restoration before relying on irreplaceable records.
 4. Complete hosted account lifecycle and cross-account/cross-device tests; address tooling/accessibility findings.
