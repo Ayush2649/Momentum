@@ -1,5 +1,13 @@
 # Release check — 5 December 2026
 
+## 6 December 2026: hosted verification
+
+Momentum is deployed at https://momentum-ayush.vercel.app from commit 75e4db7. Supabase initial schema was applied successfully in Mumbai. Exact confirmation/recovery callbacks are configured, email confirmation remains enabled and the password minimum is 12 characters. Fixed compiler dependency-lock entries and TypeScript emitted import paths during actual deployment verification.
+
+Live smoke checks pass: health returns 200 with Supabase mode; CSRF endpoint sets Secure/HttpOnly/SameSite=Strict cookies; anonymous account/journal reads return 401; foreign-origin mutations return 403; malformed signup returns 400 without creating an account. Hosted signup page renders. These checks do not prove signed-in persistence or email delivery.
+
+Pending owner account creation and confirmation, signed-in save/reopen and cross-device checks, hosted account isolation/revocation/recovery checks, and a cloud backup restoration drill. Existing LocalDB records have not been migrated. Historical .NET production restrictions below apply to the retained legacy backend, not the deployed TypeScript API.
+
 ## Later update: Vercel migration
 
 The owner approved Vercel + Supabase, replacing the hosted .NET path described below. New server type checks, 26 API/database checks, frontend build and 3 calendar checks pass; all 50 legacy checks still pass. Supabase migration ownership tests run in embedded PostgreSQL; provider authentication is mocked in API tests. New runtime dependencies audit clean. Recovery/confirmation UI checked on a phone-sized viewport. Follow VERCEL_SETUP.md; actual project provisioning, email, live authentication/persistence and backup restoration are **not yet verified**. Both CLIs lack authenticated deployment access. Historical tooling advisories and physical-device limitations below remain relevant.

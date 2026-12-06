@@ -1,5 +1,9 @@
 # Momentum progress
 
+## 2026-12-06 Hosted API verified
+
+The deployed API packaging correction is live at https://momentum-ayush.vercel.app. Verified health 200, secure CSRF cookie flags, anonymous reads denied, foreign-origin mutation denied and malformed signup rejected without account creation. Hosted signup page renders. Supabase email confirmation stays enabled; saved minimum password length 12. Owner must create/confirm the hosted account before real sign-in, save/reopen and phone verification can complete. Cloud backup restoration and legacy data migration remain pending. See RELEASE_CHECK.md for scope.
+
 ## 2026-12-05 Vercel/Supabase migration prepared
 
 Owner approved replacing the hosted .NET/SQL Server stack. Added a TypeScript Vercel API preserving the Angular HTTP contract, Supabase SSR HttpOnly cookies, CSRF/origin checks, email confirmation/recovery, validated save/read handlers and a Postgres migration with owner RLS, active-session validation and atomic versioned saves. Local .NET/LocalDB remains intact. Removed local-only UI messages and protected year loads against stale responses. Added root build/configuration, locked dependencies and VERCEL_SETUP.md.
