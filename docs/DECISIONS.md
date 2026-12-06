@@ -59,3 +59,4 @@ Pin @emnapi/core and @emnapi/runtime 1.11.3 as frontend development dependencies
 
 Hosted API compilation rewrites relative .ts imports to emitted .js paths. Local Node TypeScript tests retain source imports; deployment must additionally smoke-test the compiled entrypoint.
 2026-12-06: Load production styles synchronously (inlineCritical false). This avoids inline onload handlers under script-src self; retain the existing CSP. Root build validates emitted stylesheet tags to prevent recurrence.
+2026-12-06: Compact the editor using actual visual viewport height. Lock body position with scroll restoration to avoid iOS background panning. Bound textarea growth by the writing pane, allowing native internal scrolling for long entries; avoid resetting height during typing once capped. Notifications controlled by the OS cannot be repositioned by the website; app return/viewport changes trigger a resync.

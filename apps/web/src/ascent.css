@@ -295,9 +295,9 @@ a { font-weight: 600; }
   display: block; width: 100%; max-width: 100%; min-height: 140px;
   color: var(--text); background: transparent; border: 0; border-radius: 0;
   font: 400 17px/1.85 'Manrope','Segoe UI',sans-serif;
-  padding: 12px 4px; resize: none; overflow: hidden; box-shadow: none;
+  padding: 12px 4px; resize: none; overflow-y: auto; overscroll-behavior: contain; box-shadow: none;
 }
-.journal-editor #journal-story { min-height: 240px; }
+.journal-editor #journal-story { min-height: min(240px, calc(var(--editor-height, 100dvh) * .3)); }
 .journal-editor textarea::placeholder { color: var(--muted); opacity: .8; }
 .journal-editor textarea:focus-visible { outline: 1px solid var(--line); outline-offset: 5px; border-radius: 4px; }
 .journal-prompts { border-top: 1px solid var(--line); padding-top: 24px; }
@@ -339,4 +339,23 @@ a { font-weight: 600; }
   .journal-header .eyebrow { display: none; }
   .journal-header h2 { margin: 0; font-size: 22px; }
   .save-bar.journal-save { padding-top: 8px; padding-bottom: 8px; min-height: 64px; }
+}
+
+/* iOS visualViewport can shrink without changing CSS viewport media queries. */
+.compact-editor .journal-header { padding: max(8px, env(safe-area-inset-top)) 20px 8px; }
+.compact-editor .journal-header .eyebrow { display: none; }
+.compact-editor .journal-header h2 { margin: 0; font-size: 21px; }
+.compact-editor .journal-context, .compact-editor #journal-hint { display: none; }
+.compact-editor .journal-writing { padding: 12px 0; }
+.compact-editor .journal-writing > label { font-size: 23px; }
+.compact-editor .journal-scroll { scroll-padding-block: 12px; padding-bottom: 16px; }
+.compact-editor textarea { min-height: 96px; }
+.compact-editor .save-bar.journal-save { min-height: 64px; padding-block: 8px; }
+.compact-editor .journal-save .primary { min-height: 44px; padding-block: 8px; }
+.compact-editor .journal-save-status { max-height: 48px; }
+@media (max-width: 767px) {
+  .journal-header, .journal-scroll, .save-bar.journal-save {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
 }

@@ -24,3 +24,4 @@ momentum.svg translates the supplied board's rising-path M and brass corner deta
 ## Implementation boundary
 
 This is an application of the supplied design system to existing working screens, not a literal copy of the multi-section moodboard as the application. Screen-specific Stitch designs can refine the layouts later. Existing module placeholders remain honest about planned functionality. Image fallbacks use solid forest/paper surfaces; images are decorative and screen-reader neutral.
+2026-12-06: Refined momentum.svg to a rounded M monogram with a higher right peak and brass progress dot. Original vector paths and local gradient; no remote asset or image-generation dependency.

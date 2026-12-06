@@ -46,14 +46,36 @@ export class Workspace implements OnDestroy {
   private returnFocus: HTMLElement | null = null;
   editorHeight = signal(window.visualViewport?.height ?? window.innerHeight);
   editorTop = signal(window.visualViewport?.offsetTop ?? 0);
+  private viewportFrame = 0;
+  private pageScroll = 0;
+  private lockStyles: Pick<CSSStyleDeclaration, 'position' | 'top' | 'width'> | null = null;
   private readonly updateEditorViewport = () => {
     this.editorHeight.set(window.visualViewport?.height ?? window.innerHeight);
     this.editorTop.set(window.visualViewport?.offsetTop ?? 0);
+    cancelAnimationFrame(this.viewportFrame);
+    this.viewportFrame = requestAnimationFrame(() => {
+      const field = document.activeElement;
+      if (field instanceof HTMLTextAreaElement && field.closest('.journal-editor')) {
+        field.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+    });
   };
+  editorFocus() { this.updateEditorViewport(); }
+  private unlockPage() {
+    if (!this.lockStyles) return;
+    Object.assign(document.body.style, this.lockStyles);
+    this.lockStyles = null;
+    document.body.classList.remove('day-open');
+    window.scrollTo(0, this.pageScroll);
+  }
   ngOnDestroy() {
     window.visualViewport?.removeEventListener('resize', this.updateEditorViewport);
     window.visualViewport?.removeEventListener('scroll', this.updateEditorViewport);
-    document.body.classList.remove('day-open');
+    window.removeEventListener('resize', this.updateEditorViewport);
+    window.removeEventListener('pageshow', this.updateEditorViewport);
+    document.removeEventListener('visibilitychange', this.updateEditorViewport);
+    cancelAnimationFrame(this.viewportFrame);
+    this.unlockPage();
   }
   dates = computed(() => yearDates(this.year()));
   offset = computed(() => Array((new Date(this.year(), 0, 1).getDay() + 6) % 7).fill(0));
@@ -109,6 +131,9 @@ export class Workspace implements OnDestroy {
   constructor() {
     window.visualViewport?.addEventListener('resize', this.updateEditorViewport);
     window.visualViewport?.addEventListener('scroll', this.updateEditorViewport);
+    window.addEventListener('resize', this.updateEditorViewport);
+    window.addEventListener('pageshow', this.updateEditorViewport);
+    document.addEventListener('visibilitychange', this.updateEditorViewport);
     void this.store.load(this.year());
   }
   record(date: string) {
@@ -145,7 +170,14 @@ export class Workspace implements OnDestroy {
       await this.store.load(year);
     }
     this.returnFocus = document.activeElement as HTMLElement;
+    if (!this.lockStyles) {
+      this.pageScroll = window.scrollY;
+      const { position, top, width } = document.body.style;
+      this.lockStyles = { position, top, width };
+      Object.assign(document.body.style, { position: 'fixed', top: `-${this.pageScroll}px`, width: '100%' });
+    }
     document.body.classList.add('day-open');
+    this.updateEditorViewport();
     this.selected.set(date);
     this.draft = structuredClone(
       this.record(date) ?? {
@@ -170,8 +202,8 @@ export class Workspace implements OnDestroy {
       this.selected.set(null);
       this.draft = null;
       this.dirty = false;
-      document.body.classList.remove('day-open');
-      setTimeout(() => this.returnFocus?.focus());
+      this.unlockPage();
+      setTimeout(() => this.returnFocus?.focus({ preventScroll: true }));
     }
   }
   async save() {

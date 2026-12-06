@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#12382F"/><path d="M9 35 18 16 25 26 33 13 40 24" fill="none" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 13h6v6" fill="none" stroke="#C6A66A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs><linearGradient id="pine" x1="8" y1="4" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#285A48"/><stop offset="1" stop-color="#10372D"/></linearGradient></defs>
+  <rect width="64" height="64" rx="18" fill="url(#pine)"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.25" stroke="#F5F2EB" stroke-opacity=".15" stroke-width="1.5"/>
+  <path d="M16 44V23C16 21.2 18.2 20.3 19.5 21.6L32 34L44.5 18.7C45.7 17.2 48 18.1 48 20V44" stroke="#F5F2EB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="19" r="3.5" fill="#D7B97E"/>
+</svg>

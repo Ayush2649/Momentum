@@ -295,6 +295,7 @@
 @if (selected() && draft) {
   <div class="drawer-backdrop" (click)="close()"></div>
   <section class="drawer journal-editor" role="dialog" aria-modal="true" aria-labelledby="day-title"
+    [class.compact-editor]="editorHeight() < 520" (focusin)="editorFocus()"
     [style.--editor-height]="editorHeight() + 'px'" [style.--editor-top]="editorTop() + 'px'">
     <header class="journal-header">
       <div><span class="eyebrow">YOUR JOURNAL</span>
