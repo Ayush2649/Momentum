@@ -13,9 +13,9 @@ This is the current project handoff: what exists, what is deployed, why decision
 - **Working branch:** `main`. Implementation work is committed and pushed; documentation updates may trigger another Vercel build.
 - **Product stage:** deployed foundation and partial feature set, **not the complete PRD/MVP**.
 - **Working core:** authentication screens/API, owner-scoped saved journals, annual/monthly calendar, themes, responsive navigation, and saved-activity dashboard graphs.
-- **YouTube:** application integration is implemented; cloud setup is partly complete. **No live channel reports have been imported or verified.**
+- **YouTube:** server cloud configuration is complete and deployed; authenticated channel page shows Connect with Google, and the OAuth account chooser opens with the intended callback and two read-only scopes. **Owner consent and real reports remain unverified.**
 - **Highest operational gaps:** Google connection completion, real hosted end-to-end account/channel verification, physical iPhone/iPad keyboard verification, and cloud backup restoration.
-- **Most recent user priority:** create this comprehensive status document before continuing external setup.
+- **Most recent user priority:** resume YouTube cloud configuration after completing this comprehensive handoff.
 
 Status meanings: **Implemented** means code exists; **Deployed** means it was observed on the live application; **Verified** always refers to the specific check described. These terms do not imply every device, account lifecycle or failure case has passed.
 
@@ -203,30 +203,32 @@ Do not rerun an initial migration blindly. Confirm target/schema and recovery pl
 | Service | Known configuration/status |
 | --- | --- |
 | GitHub | `Ayush2649/Momentum`, main branch, public source repository |
-| Vercel | `momentum-ayush`, Hobby at creation; canonical domain above; repository-root build, Other preset, Node 24 |
+| Vercel | `momentum-ayush`, Hobby at creation; canonical domain above; repository-root build, Other preset. Package requests Node 24; latest project metadata reports 26.x, so reconcile the project default separately |
 | Supabase | Momentum project, South Asia/Mumbai, Free at creation; healthy when checked; both SQL migrations applied |
 | Google Cloud | Momentum project `sunny-dialect-516905-g7`; created without activating a free trial |
 | Google APIs | YouTube Data API v3 and YouTube Analytics API confirmed enabled |
 | Google consent app | Momentum; two read-only YouTube scopes; owner-approved support/developer contacts saved |
 | Google OAuth client | Web client created by owner; downloaded JSON validated against correct project and callback, secret not displayed |
 | Google audience | External / Testing; owner approved the signed-in account and **one test user was saved and verified** on 6 December |
-| Vercel CLI | Login started; owner approved official CLI access to the existing team. Vercel now requires authenticator verification before authorization can finish |
+| Vercel CLI | Owner completed authenticator verification; official CLI logged in and linked to the existing Momentum project/team |
 
 Vercel rewrites `/api/*` to the server function and other routes to Angular. Build output is `apps/web/dist/web/browser`. Do not set Vercel Root Directory to `apps/web`.
 
 Production base settings already configured: `APP_ORIGIN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`. Their values/secrets are not reproduced here. Exact Supabase confirmation/recovery redirects are configured.
 
-YouTube server settings **still pending**: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_TOKEN_KEY`. The last is a privately generated 32-byte random key represented by 64 hex characters. Never put these in Angular files, Git, chat or logs.
+YouTube server settings **saved and deployed**: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_TOKEN_KEY`, all marked Secret and Production-only. The owner explicitly approved sending these specific values to Vercel. The last is a privately generated 32-byte random key represented by 64 hex characters. Values were piped to the official CLI through standard input, kept out of chat/Git/logs, and not placed in Angular files. A Windows-DPAPI-encrypted local key recovery copy exists at ignored `.local/youtube-token-key.dpapi`; this is not portable off-device disaster recovery.
+
+Production redeploy completed successfully at `dpl_8nUb5v3nffw38NBsdWJxANdTo9JY`, aliased to the canonical domain. Health returned 200, anonymous YouTube access returned 401 with private/no-store, and the authenticated Bit by Bit screen displayed Connect with Google. Starting connection reached Google's real account chooser; no Google grant or channel report is certified yet.
 
 Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Preview/local environments need separate approved exact configuration; arbitrary origins are deliberately rejected.
 
 ## 8. Exact next steps for YouTube setup
 
 1. **Google test-user setup completed:** the owner approved the signed-in account, and the Audience page confirms one test user. When connecting each workspace, confirm that this account manages the intended channel; other managing accounts would need separate approval and addition.
-2. Complete the pending Vercel authenticator verification in the open browser authorization page. The owner already approved official CLI access to the existing project team; no server credentials have been uploaded yet. Do not ask the user to paste secrets into chat.
-3. Use the already downloaded OAuth Web client JSON. It was validated successfully; no need to create another client or repeat project/API setup.
-4. Generate/store the separate token-encryption key privately, with a recovery copy; configure all three Production variables and redeploy.
-5. Open each Momentum channel workspace, choose Connect with Google, select the intended channel/Brand Account, and let the owner complete consent for private data access.
+2. **Vercel setup completed:** login, project link, all three Production secrets and production redeploy verified. Do not regenerate the encryption key or duplicate the OAuth client.
+3. Complete the open Google account chooser for Bit by Bit, select the intended channel/Brand Account, and let the owner approve the two read-only scopes. OAuth state expires after ten minutes; if needed, restart from the channel page's Connect with Google action.
+4. Repeat the connection from Teliorhythm and verify its returned channel identity independently. If it uses another Google account, that managing account must be added as a test user first with owner approval.
+5. Arrange a separately protected portable backup of the encryption key; the local DPAPI copy alone does not cover loss of the Windows account/device.
 6. Verify channel name/ID and compare report dates/values with YouTube Studio. Verify both channels, access-token refresh, declined/revoked consent, quota/outage handling and disconnect/reconnect.
 7. Verify hosted cross-account isolation and backup/key recovery. Keep setup marked partial until these checks pass.
 
@@ -290,6 +292,7 @@ The channel handles have not been supplied. OAuth can discover the authorized ch
 - Latest server/runtime npm dependency audit reported zero advisories after moving to the current official Google library.
 - Synthetic UI previews inspected dashboard metrics/chart/table and channel graphs, including a missing-date gap, phone layout near 393px, and tablet/light/desktop layouts. Synthetic data stayed in ignored local fixtures and was not deployed as production data.
 - Live smoke checks: app and health 200, Supabase mode, secure CSRF cookie attributes, anonymous journal/account/YouTube reads denied, foreign-origin mutation denied and malformed signup rejected.
+- After YouTube credential deployment: official Vercel redeploy Ready; canonical health 200; anonymous YouTube 401 with private/no-store; real authenticated channel screen shows Connect with Google and launches the correct Google OAuth chooser. Existing application test suites were not rerun for this configuration/documentation-only step.
 
 ### Explicitly not proven
 
@@ -326,7 +329,7 @@ These corrections do not erase the remaining device/operational verification req
 
 ## 12. Next development priorities
 
-1. Finish Google test users, Vercel credentials and real channel consent; validate actual channel metrics.
+1. Complete real channel consent for both workspaces and validate actual channel metrics; Google test user and Vercel server settings are now configured.
 2. Verify/revise the daily phone experience on physical iPhone and iPad, especially keyboard/caret/save behavior and app interruptions.
 3. Establish and rehearse cloud backup/key restoration before relying on irreplaceable records.
 4. Complete hosted account lifecycle and cross-account/cross-device tests; address tooling/accessibility findings.
