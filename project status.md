@@ -209,8 +209,8 @@ Do not rerun an initial migration blindly. Confirm target/schema and recovery pl
 | Google APIs | YouTube Data API v3 and YouTube Analytics API confirmed enabled |
 | Google consent app | Momentum; two read-only YouTube scopes; owner-approved support/developer contacts saved |
 | Google OAuth client | Web client created by owner; downloaded JSON validated against correct project and callback, secret not displayed |
-| Google audience | External / Testing; last observed **zero test users**; Add users form prepared, no test user saved yet |
-| Vercel CLI | Last `whoami` check reported logged out; one-time authorization still needed for CLI configuration |
+| Google audience | External / Testing; owner approved the signed-in account and **one test user was saved and verified** on 6 December |
+| Vercel CLI | Login started; owner approved official CLI access to the existing team. Vercel now requires authenticator verification before authorization can finish |
 
 Vercel rewrites `/api/*` to the server function and other routes to Angular. Build output is `apps/web/dist/web/browser`. Do not set Vercel Root Directory to `apps/web`.
 
@@ -222,8 +222,8 @@ Google callback: `https://momentum-ayush.vercel.app/api/youtube/callback`. Previ
 
 ## 8. Exact next steps for YouTube setup
 
-1. **Resolve the pending account question:** does the currently signed-in Google account own/manage both channels, or do they use other accounts? Add only the intended account(s) to Google Auth Platform > Audience > Test users. The user has not answered this latest question yet.
-2. Complete the one-time Vercel deployment-tool authorization, or an explicitly approved secure alternative, to configure server-only credentials. Do not ask the user to paste secrets into chat.
+1. **Google test-user setup completed:** the owner approved the signed-in account, and the Audience page confirms one test user. When connecting each workspace, confirm that this account manages the intended channel; other managing accounts would need separate approval and addition.
+2. Complete the pending Vercel authenticator verification in the open browser authorization page. The owner already approved official CLI access to the existing project team; no server credentials have been uploaded yet. Do not ask the user to paste secrets into chat.
 3. Use the already downloaded OAuth Web client JSON. It was validated successfully; no need to create another client or repeat project/API setup.
 4. Generate/store the separate token-encryption key privately, with a recovery copy; configure all three Production variables and redeploy.
 5. Open each Momentum channel workspace, choose Connect with Google, select the intended channel/Brand Account, and let the owner complete consent for private data access.
