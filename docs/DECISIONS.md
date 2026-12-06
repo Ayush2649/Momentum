@@ -58,3 +58,4 @@ Use a three-row editor layout with one scrolling middle region instead of a stic
 Pin @emnapi/core and @emnapi/runtime 1.11.3 as frontend development dependencies. Vercel's clean Linux install rejected the Windows-generated lockfile because these optional compiler peers were only recorded under a bundled platform package. Explicit root entries preserve reproducible npm ci rather than bypassing the lockfile in production.
 
 Hosted API compilation rewrites relative .ts imports to emitted .js paths. Local Node TypeScript tests retain source imports; deployment must additionally smoke-test the compiled entrypoint.
+2026-12-06: Load production styles synchronously (inlineCritical false). This avoids inline onload handlers under script-src self; retain the existing CSP. Root build validates emitted stylesheet tags to prevent recurrence.
