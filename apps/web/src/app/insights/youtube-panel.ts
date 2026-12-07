@@ -25,7 +25,10 @@ interface Report { title:string;fetchedAt:string;range:{start:string;end:string}
         } }
       </div>
       @if (connection(); as channel) {
-        <div class="channel-heading"><div><span class="tag">CONNECTED · READ ONLY</span><h3>{{ channel.title }}</h3></div>
+        <div class="channel-heading"><div><span class="tag">CONNECTED · READ ONLY</span><h3>{{ channel.title }}</h3>
+          @if (report(); as data) { @if (data.totals.uploads !== null) {
+            <p class="muted channel-meta">{{ data.totals.uploads === '1' ? '1 public video' : (data.totals.uploads | number:'1.0-0') + ' public videos' }}</p>
+          } }</div>
           <button (click)="disconnect()" [disabled]="busy()">Disconnect</button></div>
         <div class="range-tabs" role="group" aria-label="Analytics period">@for (period of [28,90,365]; track period) {
           <button [attr.aria-pressed]="range() === period" (click)="changeRange(period)" [disabled]="busy()">{{ period }} days</button>

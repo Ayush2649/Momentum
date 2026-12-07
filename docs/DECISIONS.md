@@ -64,3 +64,6 @@ Hosted API compilation rewrites relative .ts imports to emitted .js paths. Local
 
 ## 2026-12-06 Teleorithm correction and TeleoTales
 Use one small typed channel registry shared by Angular and the hosted API. Preserve the historical teliorhythm identifier while correcting the label and canonical page to Teleorithm: changing the encryption binding would require unnecessary re-encryption or reconnection. Add independent teleotales storage/route with the same existing analytics and journal features. A transactional forward migration expands checks/save validation without changing rows or owner grants. Existing Google client/scopes/callback serve all three channels; each needs separate owner consent.
+
+## 2026-12-07 Cleanup and alignment fixes
+Fixed the mobile bottom-navigation selector mismatch (`.bottom-nav` in `ascent.css`), made the calendar footer count honor the active module filter using shared pure helpers in `core/models.ts`, surfaced returned public upload counts (`totals.uploads`) in `YoutubePanel` without altering the four-card grid, removed the unreachable `reports` branch inside the `growth`/`goals` placeholder, added `"type": "module"` to `apps/web/package.json` for clean ESM test execution, and aligned `AGENTS.md` and `project status.md` with the three-channel hosted stack.

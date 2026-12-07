@@ -23,3 +23,9 @@ export function yearDates(year: number): string[] {
 export function hasEntry(day?: DayRecord): boolean {
   return !!day?.reflection.some((text) => text.trim().length > 0);
 }
+export function matchesArea(day: DayRecord | undefined, area: string): boolean {
+  return hasEntry(day) && (area === 'all' || day?.module === area);
+}
+export function countMatchingEntries(days: DayRecord[], area: string): number {
+  return days.filter((day) => matchesArea(day, area)).length;
+}

@@ -8,7 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { Store } from '../core/store';
-import { DayRecord, yearDates, localDate, hasEntry } from '../core/models';
+import { DayRecord, yearDates, localDate, hasEntry, matchesArea, countMatchingEntries } from '../core/models';
 import { channelWorkspaces, reflectionAreas, reflectionAreaLabel } from '../../../../../shared/channels';
 @Component({
   selector: 'app-workspace',
@@ -132,6 +132,7 @@ export class Workspace implements OnDestroy {
       .filter(hasEntry)
       .sort((a, b) => b.date.localeCompare(a.date)),
   );
+  filteredEntriesCount = computed(() => countMatchingEntries(this.entries(), this.filter()));
   elapsed =
     Math.floor(
       (Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) -
@@ -151,8 +152,7 @@ export class Workspace implements OnDestroy {
     return this.store.days().find((d) => d.date === date);
   }
   active(date: string) {
-    const d = this.record(date);
-    return hasEntry(d) && (this.filter() === 'all' || d?.module === this.filter());
+    return matchesArea(this.record(date), this.filter());
   }
   label(date: string) {
     return (

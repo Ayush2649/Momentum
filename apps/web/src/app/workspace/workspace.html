@@ -212,7 +212,12 @@
       <div class="calendar-footer">
         <span
           >{{
-            store.error() ? 'Activity unavailable' : entries().length + ' days with a reflection'
+            store.error()
+              ? 'Activity unavailable'
+              : (filteredEntriesCount() === 1
+                  ? '1 day with a reflection'
+                  : filteredEntriesCount() + ' days with a reflection') +
+                (filter() === 'all' ? '' : ' · ' + areaLabel(filter()))
           }}
           · {{ year() }}</span
         >
@@ -282,11 +287,7 @@
       <span class="eyebrow">TAKING SHAPE</span>
       <h2>A dedicated space, ready for what's next.</h2>
       <p>
-        {{
-          page === 'reports'
-            ? 'Reporting will use your recorded activity. External analytics are not connected.'
-            : 'This module is scheduled for the next development milestone. You can already capture a reflection about it.'
-        }}
+        This module is scheduled for the next development milestone. You can already capture a reflection about it.
       </p>
       <button (click)="open(today)">Write a reflection</button>
     </section>

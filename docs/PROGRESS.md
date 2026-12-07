@@ -1,5 +1,16 @@
 # Momentum progress
 
+## 2026-12-07 Cleanup and alignment fixes
+
+Fixed five codebase and documentation discrepancies discovered during full-project review:
+- Updated `apps/web/src/ascent.css` from `.mobile-bottom-nav` to `.bottom-nav` (matching `app.html` and `responsive.css`) so mobile bottom navigation and active items receive Quiet Ascent styling.
+- Added shared `matchesArea` and `countMatchingEntries` helpers in `apps/web/src/app/core/models.ts` so the calendar footer reflection count reflects the active module filter alongside the grid cells.
+- Surfaced `totals.uploads` (`public videos`) in `YoutubePanel` when present in API responses without altering the four-card metric grid, and removed the unreachable `reports` branch inside the `growth`/`goals` placeholder in `workspace.html`.
+- Added `"type": "module"` to `apps/web/package.json`, eliminating Node `MODULE_TYPELESS_PACKAGE_JSON` warnings during frontend tests while preserving clean `npm ci` and Angular production builds.
+- Aligned `AGENTS.md` and `project status.md` with the approved Vercel/Supabase hosted architecture and all three channel workspaces (`Bit by Bit`, `Teleorithm`, `TeleoTales`), including the `202612060002_teleotales.sql` migration entry.
+
+Verification: `npm run typecheck` passed, `npm test` passed 32/32 hosted API/database/security checks, `npm --prefix apps/web test` passed 5/5 frontend calculation/calendar checks without module-type warnings, full `npm run build` (`tsc --noEmit`, clean `npm --prefix apps/web ci`, `ng build` at 312.62 kB initial / 83.64 kB estimated transfer, and `node scripts/check-web-output.mjs`) passed, and `dotnet build apps/api` succeeded with 0 errors (retaining the existing `NU1900` advisory-feed warning). Hosted deployment verification of `main` remains pending post-push.
+
 ## 2026-12-06 Hosted API verified
 
 The deployed API packaging correction is live at https://momentum-ayush.vercel.app. Verified health 200, secure CSRF cookie flags, anonymous reads denied, foreign-origin mutation denied and malformed signup rejected without account creation. Hosted signup page renders. Supabase email confirmation stays enabled; saved minimum password length 12. Owner must create/confirm the hosted account before real sign-in, save/reopen and phone verification can complete. Cloud backup restoration and legacy data migration remain pending. See RELEASE_CHECK.md for scope.

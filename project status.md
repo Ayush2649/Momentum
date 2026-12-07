@@ -1,6 +1,6 @@
 # Momentum — Project Status, Decisions and Handoff
 
-Last consolidated: **6 December 2026 · Asia/Calcutta**
+Last consolidated: **7 December 2026 · Asia/Calcutta**
 
 This is the current project handoff: what exists, what is deployed, why decisions were made, what has been tested, and what remains unfinished. It consolidates the repository documents and work completed in the development conversation. Historical documents contain superseded milestones; use the current-state sections here before interpreting older “not deployed” or “no signup” statements.
 
@@ -103,7 +103,7 @@ New modules should become separate feature components/routes as they grow. The w
 
 - One entry per owner/date. Main freewriting surface plus seven optional expandable prompts.
 - Eight persisted reflection slots retained; slot zero, formerly the planning prompt, is now shown as freewriting. Historical text was not moved or discarded.
-- One module tag attributes the whole day: personal, Bit by Bit, Teleorithm or professional growth.
+- One module tag attributes the whole day: personal, Bit by Bit, Teleorithm, TeleoTales or professional growth.
 - Explicit Save with unsaved/saving/saved/failure states. Only server acknowledgement counts as Saved.
 - Version-based concurrency: competing stale edits return a conflict instead of overwriting newer data.
 - Unsaved-close/navigation warning; network failures retain the in-memory draft. Browser/tab closure can still lose an unsaved draft.
@@ -131,7 +131,7 @@ New modules should become separate feature components/routes as they grow. The w
 - **Still placeholders:** actual tasks/priorities, due milestones, goal completion, learning accomplishments and next content items. No real goals/tasks exist merely because their navigation/cards exist.
 - **Not yet connected:** private channel graphs require completion of Google/Vercel setup below.
 
-### Bit by Bit and Teleorithm — analytics implementation, pipeline planned
+### Bit by Bit, Teleorithm and TeleoTales — analytics implementation, pipeline planned
 
 - Three named channel workspaces and separate Google connections are supported. Google returns the actual connected channel name/ID; navigation labels are not seeded production metrics.
 - Read-only Google authorization, per-owner connection storage, channel reporting and disconnect are implemented.
@@ -186,6 +186,7 @@ The root redirects to overview; unknown routes do likewise. Workspace routes req
 | --- | --- | --- |
 | `supabase/migrations/202612050001_momentum.sql` | Journals, validation, owner reads, session check, atomic save | Applied successfully |
 | `supabase/migrations/202612060001_youtube.sql` | Owner-scoped encrypted channel connection table | Applied successfully after confirming table absent |
+| `supabase/migrations/202612060002_teleotales.sql` | Expand journal/YouTube constraints and `save_day` for TeleoTales while preserving `teliorhythm` rows | Applied successfully |
 | `apps/api/Data/Migrations/20261203035740_IdentityAndOwnedDays.cs` | Legacy Identity/owned days and preservation of unowned records | Legacy local path; not the hosted PostgreSQL migration |
 
 Do not rerun an initial migration blindly. Confirm target/schema and recovery plan first. LocalDB accounts/password hashes and entries were **not automatically migrated** to Supabase. Never assign all legacy data to the first registrant.
@@ -283,11 +284,11 @@ The channel handles have not been supplied. OAuth can discover the authorized ch
 
 ### Latest relevant checks passed
 
-- Angular production build: approximately **311.80 kB initial / 83.22 kB estimated transfer**, with Chart.js in a lazy workspace chunk.
-- TypeScript checks and compiled API JavaScript import succeeded.
+- Angular production build: **312.62 kB initial / 83.64 kB estimated transfer**, with Chart.js in a lazy workspace chunk (verified via `npm run build`, including clean `npm --prefix apps/web ci`).
+- TypeScript checks (`npm run typecheck`) and compiled API JavaScript import succeeded.
 - Emitted stylesheet guard confirms styles load without inline JavaScript activation.
-- **30 hosted API/database/security tests**: session/CSRF/origin rules, validation, conflict behavior, actual embedded-Postgres ownership policies, encrypted-token tampering/owner binding, OAuth PKCE/state/cookie generation and rejection, and reporting-date boundaries.
-- **4 frontend calculation/calendar tests**: leap years/date boundaries, local dates, neutral rest/blank behavior and dashboard counting.
+- **32 hosted API/database/security tests**: session/CSRF/origin rules, validation, conflict behavior, actual embedded-Postgres ownership policies (including `TeleoTales` and `teliorhythm` preservation), encrypted-token tampering/owner binding, OAuth PKCE/state/cookie generation and rejection, and reporting-date boundaries.
+- **5 frontend calculation/calendar tests**: leap years/date boundaries, local dates, neutral rest/blank behavior, module filter counting and dashboard counting (running cleanly with zero module-type warnings).
 - Retained .NET build passed; NuGet advisory-feed retrieval warning persisted.
 - **50 legacy API/recovery checks** passed at the earlier legacy verification milestone, including synthetic encrypted backup/restore. They are not evidence of hosted PostgreSQL recovery.
 - Latest server/runtime npm dependency audit reported zero advisories after moving to the current official Google library.
@@ -382,3 +383,6 @@ After each meaningful milestone, update feature status, decisions/reasons, deplo
 Owner corrected Teleorithm spelling and requested TeleoTales with the same features. A typed registry now drives channel navigation, selectors, API validation, journal areas and cards. Teleorithm preserves storage ID teliorhythm for existing encrypted connections/history; canonical /teleorithm accepts old /teliorhythm links through a redirect. TeleoTales has independent teleotales slot/page, with the same read-only connect/disconnect, 28/90/365-day reports, graphs and tables. No credentials rotated or metrics fabricated.
 
 Migration 202612060002_teleotales.sql passed embedded Postgres tests and was successfully applied to hosted Supabase. Existing rows, owner policies and function grants are preserved. Frontend build/CSS guard, four frontend/calendar tests, 32 API/security checks, .NET build and 53 isolated legacy API/recovery checks passed. Type checks and compiled API import passed. Hosted deployment verification is in progress.
+
+## 17. Cleanup and alignment fixes - 7 December 2026
+Fixed the `.bottom-nav` selector mismatch in `ascent.css`, wired the calendar footer count to honor the active module filter via shared helpers in `core/models.ts`, surfaced returned `totals.uploads` in `YoutubePanel`, removed the dead `reports` ternary in `workspace.html`, added `"type": "module"` to `apps/web/package.json` for warning-free ESM tests, and aligned `AGENTS.md` and this handoff with the three-channel hosted stack. Full `npm run build` (`typecheck`, clean `npm --prefix apps/web ci`, `ng build`, emitted-CSS guard), 32 hosted API/database tests, 5 frontend tests and `dotnet build apps/api` (with existing `NU1900` advisory warning) passed. Hosted deployment verification after push remains pending.
